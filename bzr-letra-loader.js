@@ -47,9 +47,21 @@
   const style = document.createElement('style');
   style.id = id;
   style.textContent = `
-    #main .contentTitles_title, #containerSite .contentTitles_title {
-      font-family: Oswald, Arial, sans-serif !important;
+    :is(#main, #containerSite) :is(.contentTitles_title, .contentTitles_subtitle,
+      .contentTitles_button, .contentTitles_link, .banner16 .contentTitles_description,
+      .nt-question h1, .nt-options button strong, .nt-button) {
+      font-family: Oswald, 'Arial Narrow', sans-serif !important;
       font-weight: 700 !important;
+      text-transform: uppercase;
+    }
+    :is(#main, #containerSite) :is(.contentTitles_description2,
+      .wrapper-banner:not(.banner16) .contentTitles_description,
+      .prod-info-cb-name, .nt-card h3, .nt-question p) {
+      font-family: 'Metrocity-Book', Metrocity, Arial, sans-serif !important;
+    }
+    :is(#main, #containerSite) :is(form label, form button[type="submit"],
+      form input[type="submit"], .prod-info-cb-price) {
+      font-family: 'Metrocity-Bold', Metrocity, Arial, sans-serif !important;
     }
   `;
   document.head.appendChild(style);
