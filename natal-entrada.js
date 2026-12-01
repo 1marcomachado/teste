@@ -8,6 +8,6 @@
   load('1d164b7/natal-topbar-2026.js');
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
   if(location.hostname==='www.bzronline.com' && !onGuide && new URLSearchParams(location.search).get('natal-demo')==='1'){
-    load('e5c3a6162bcbd05f0fdd2895ace46f253d3c30f0/natal-demo-2026.js');
+    load('0db6ceed0fc9d3804701c40560f3041e1074b138/natal-demo-2026.js');
   }
 })();
