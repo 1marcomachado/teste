@@ -11,7 +11,7 @@
     vale25:[7,'20a4dec787cae87b92c0ee889fe229dd8f90280ab794ec234ef5b76c09992609']
   };
   const selected=new URLSearchParams(location.search).get('premio')||'vale5';
-  const gifts={crep:5};
+  const gifts={meias:0,kit:2,caderno:3,vans:4,crep:5,tshirt:6,postal:8};
   const gift=Object.hasOwn(gifts,selected)?selected:undefined;
   if(!gift&&!Object.hasOwn(prizes,selected))return;
   const [segment,expected]=gift?[gifts[gift],prizes.vale5[1]]:prizes[selected];
