@@ -1,0 +1,22 @@
+@font-face {
+  font-family: 'BZR Metrocity';
+  src: url('/fonts/Metrocity-Book.woff') format('woff');
+  font-weight: 400;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: 'BZR Metrocity';
+  src: url('/fonts/Metrocity-Bold.woff') format('woff');
+  font-weight: 700;
+  font-display: optional;
+}
+
+:root {
+  --base-fontfamily: 'BZR Metrocity', Arial, sans-serif;
+}
+
+#main :is(.title-heading-titles, .secondary-title, label, button, .button),
+.steps, .steps_240409 {
+  font-family: 'BZR Metrocity', Arial, sans-serif;
+}
