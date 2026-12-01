@@ -123,6 +123,17 @@ window.NatalMembershipPayload=payload;
     const disc=dialog.querySelector('.nw-disc');
     const animation=disc.animate([{transform:`rotate(${start}deg)`},{transform:`rotate(${angle}deg)`}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:4200,easing:'cubic-bezier(.15,.65,.2,1)',fill:'forwards'});
     try{await animation.finished;}catch{}
+    try {
+      const recorded=await fetch('https://bzrac.peboys.workers.dev/natal/piloto/vale5',{
+        method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({code:voucher}),signal:AbortSignal.timeout(20000)
+      });
+      if(recorded.status!==204)throw Error('registo');
+    }catch{
+      busy=false;render();
+      dialog.querySelector('.nw-ready p').textContent='Não foi possível registar o prémio. Carrega em GIRAR para tentar novamente.';
+      return;
+    }
     dialog.classList.add('nw-reveal');
     dialog.querySelector('.nw-kicker').textContent='SAIU-TE…';
     dialog.querySelector('.nw-heading h2').textContent=window.NatalWheel.prizes[index];
