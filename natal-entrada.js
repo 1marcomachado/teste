@@ -12,3 +12,9 @@
     load('3b6f21f8d459d0aa3730ac6598a8a47b20d38a5a/natal-demo-2026.js');
   }
 })();
+
+if(location.hostname==='www.bzronline.com'&&new URLSearchParams(location.search).get('natal-demo')==='1'){
+  const style=document.createElement('style');
+  style.textContent='@media(max-width:700px){.nw-widget .nw-dialog.nw-won .nw-layout .nw-prize-photo{width:min(100%,150px);height:clamp(112px,36vw,140px);max-width:100%;object-fit:contain;background:radial-gradient(ellipse at center,rgba(255,248,219,.33),rgba(255,248,219,.18) 40%,transparent 72%)}}';
+  document.head.append(style);
+}
