@@ -9,7 +9,7 @@
   if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-piloto')==='vale5'){load('d0225667dbca6e49449bd88d05ed568e261a00b1/natal-piloto-vale5.js');}
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
   if(location.hostname==='www.bzronline.com' && !onGuide && new URLSearchParams(location.search).get('natal-demo')==='1'){
-    load('3b6f21f8d459d0aa3730ac6598a8a47b20d38a5a/natal-demo-2026.js');
+    load('3f9f7b961e7d7488d94e442155a528929a4afdf3/natal-demo-2026.js');
   }
 })();
 
