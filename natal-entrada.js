@@ -20,3 +20,29 @@ if(location.hostname==='www.bzronline.com'&&new URLSearchParams(location.search)
   style.textContent += "@media (min-width:701px) {\n  .nw-widget .nw-dialog.nw-busy .nw-layout .nw-left {\n    display:grid;\n    grid-template-rows:auto minmax(0,1fr);\n    justify-items:center;\n    padding:16px 32px 38px;\n    row-gap:12px;\n    box-sizing:border-box;\n  }\n  .nw-widget .nw-dialog.nw-busy .nw-layout .nw-heading {\n    position:static;\n    margin:0;\n  }\n  .nw-widget .nw-dialog.nw-busy .nw-layout .nw-wheel {\n    position:relative;\n    inset:auto;\n    translate:none;\n    align-self:center;\n    margin:0;\n    height:auto;\n    max-height:100%;\n    max-width:100%;\n    aspect-ratio:1;\n    width:auto;\n    justify-self:stretch;\n    margin-inline:auto;\n    height:min(410px,44dvh,100%);\n  }\n}\n";
   document.head.append(style);
 }
+
+;(() => {
+  const url = new URL(location.href);
+  const invite = /^#convite=([\w-]{43})$/.exec(url.hash);
+  if (url.origin !== 'https://www.bzronline.com' || url.pathname !== '/pt/' ||
+      url.search !== '?natal=roda-rita' || !invite || document.getElementById('bzr-roda-rita')) return;
+  const origin = 'https://bazarclub-natal-convite.peboys.workers.dev';
+  const frame = document.createElement('iframe');
+  frame.id = 'bzr-roda-rita';
+  frame.title = 'Roda de Natal BAZARclub';
+  frame.referrerPolicy = 'no-referrer';
+  frame.allow = 'clipboard-write';
+  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647';
+  frame.src = origin + '/#' + invite[1];
+  window.addEventListener('message', function receive(event) {
+    if (event.origin !== origin || event.source !== frame.contentWindow) return;
+    if (event.data === 'roda-carrinho') location.assign('/checkout/v1/?id=1');
+    if (event.data === 'roda-fechar') {
+      frame.remove();
+      history.replaceState(history.state, '', '/pt/');
+      window.removeEventListener('message', receive);
+    }
+  });
+  document.body.appendChild(frame);
+  frame.focus();
+})();
