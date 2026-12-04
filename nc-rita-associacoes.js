@@ -1,0 +1,386 @@
+(() => {
+  const url = new URL(location.href);
+  if (url.pathname === '/checkout/v1/' && url.searchParams.get('id') === '1' && Number(sessionStorage.nc)>Date.now() && !url.searchParams.has('natal-demo')) {
+    url.searchParams.set('natal-demo','1');
+    if (sessionStorage.getItem('nc-return-view') === 'rita') url.searchParams.set('natal-vista','rita');
+    history.replaceState(null,'',url);
+  }
+  sessionStorage.removeItem('nc');
+  sessionStorage.removeItem('nc-return-view');
+  if (location.origin !== 'https://www.bzronline.com' || url.pathname !== '/checkout/v1/' || url.searchParams.get('id') !== '1' || url.searchParams.get('natal-demo') !== '1') return;
+  // Redicom redirects cart actions back to the clean summary URL.
+  const ritaView = url.searchParams.get('preview') === 'rita' || url.searchParams.get('natal-vista') === 'rita';
+  const resume=()=>{
+    sessionStorage.nc=String(Date.now()+20000);
+    if (ritaView) sessionStorage.setItem('nc-return-view','rita');
+  };
+  document.addEventListener('click',e=>{if(e.target.closest('a[href*="actions_cart.php"],.frmVouchers button,.desconto-card,.rdc-shop-counter-button'))resume()},true);
+  const list = document.querySelector('.wrapper-shoppingbag-product-list');
+  const anchor=list || document.querySelector('#main .wrapper-header');
+  if (!anchor || document.querySelector('#natal-cart-extras')) return;
+  const {cards,products} = {"cards": [{"name": "Postal de Natal Gato", "id": 399013, "image": "https://1565619539.rsc.cdn77.org/temp/1764859512_a625059e9b48d7b17aef6fff0a0d49d7.jpg"}, {"name": "Postal de Natal Hold My Wine", "id": 399015, "image": "https://1565619539.rsc.cdn77.org/temp/1764859462_e514dd138247195efb8ac9d8cc450a35.jpg"}, {"name": "Postal de Natal Aviso", "id": 399011, "image": "https://1565619539.rsc.cdn77.org/temp/1764859650_10447c2c15d7cbda8efea2cec3394fc2.jpg"}, {"name": "Postal de Natal Cão", "id": 399012, "image": "https://1565619539.rsc.cdn77.org/temp/1764859327_66e99a2c76328a7e52ad1bedea2bff79.jpg"}, {"name": "Postal de Natal Pai Natal", "id": 399009, "image": "https://1565619539.rsc.cdn77.org/temp/1764859229_3a2a4949274425f25c1cd167bbee1f2f.jpg"}, {"name": "Postal de Natal O Postal", "id": 399014, "image": "https://1565619539.rsc.cdn77.org/temp/1764859583_6b93822f6a186c7fcccb458b63d6ae57.jpg"}], "products": [{"name": "Spray Crep Protect 200 ML: Protetor Impermeável Para Chuva e Manchas", "price": 1500, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/3809930000_1.jpg?1705926584", "sizes": {"Único": 1395}}, {"name": "Borracha Crep Protect Para Camurça e Nobuck: Proteção Contra Marcas de Uso", "price": 1000, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/4016109000_1.jpg?1705073133", "sizes": {"Único": 1427}}, {"name": "Formas Crep Protect Guards 2.0 Antirrugas e Vincos", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP20_1.jpg?1747047327", "sizes": {"35-40": 384336, "41-48": 384337}}, {"name": "Spray Crep Protect Revitalizante Para Camurça e Nobuck", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP2789_1.jpg?1768992015", "sizes": {"Único": 401661}}, {"name": "Cordões de Corda Crep Protect Rope Brancos", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP2833_1.jpg?1793382596", "sizes": {"Único": 415478}}, {"name": "Pack de Limpeza Crep Protect Foam Mini Para Remoção da Sujidade", "price": 1199, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP3274_1.jpg?1774884602", "sizes": {"Único": 407325}}, {"name": "Spray Crep Protect 200 ML: Protetor Impermeável Para Chuva e Manchas", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP3434_1.jpg?1795524364", "sizes": {"Único": 416561}}, {"name": "T-shirt Adidas Trefoil Essentials Branca", "price": 2799, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/IZ2098_1.jpg?1718705974", "sizes": {"L": 355611, "M": 355612, "S": 355613, "XL": 355614}}, {"name": "Boné Adidas Adicolor Classic Curved Foam Trucker Bege", "price": 2299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KH0165_1.jpg?1775551949", "sizes": {"S/M": 407631}}, {"name": "T-shirt Adidas Trefoil Essentials Caqui", "price": 2499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KS7389_1.jpg?1789646537", "sizes": {"L": 413809, "M": 413810, "S": 413811, "XL": 413812}}, {"name": "Meias Adidas Trefoil", "price": 1299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/S20273_1.jpg?1737393245", "sizes": {"31-34": 165766}}, {"name": "Meias Adidas Trefoil", "price": 1299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/S20274_1.jpg?1737373943", "sizes": {"31-34": 325994, "35-38": 165770}}]};
+  const section = document.createElement('section');
+  section.id='natal-cart-extras';
+  section.className='container';
+  section.classList.toggle('rita-postais', ritaView);
+  section.innerHTML=`
+    <style>
+      #natal-cart-extras{margin-block:18px 26px;color:#1f1f1f}
+      #natal-cart-extras h2{margin:0 0 12px;font:600 16px/1.3 'Metrocity-Medium',Arial,sans-serif}
+      #natal-cart-extras .rail{display:flex;gap:16px;overflow-x:auto;padding-bottom:12px}
+      #natal-cart-extras article{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+      #natal-cart-extras .rail article{flex:0 0 min(180px,44%)}
+      #natal-cart-extras article img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;display:block;background:#f7f7f7}
+      #natal-cart-extras article strong{font:600 13px/1.3 'Metrocity-Book',Arial,sans-serif}
+      #natal-cart-extras article span{font-size:14px}
+      #natal-cart-extras button,#natal-cart-extras select{font:inherit;min-height:36px;padding:5px 8px;cursor:pointer}
+      #natal-cart-extras article button{background:#1f1f1f;color:#fff;border:0;margin-top:auto}
+      #natal-cart-extras button:disabled{opacity:.55}
+      @media(max-width:767px){#natal-cart-extras [data-cards]{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}#natal-cart-extras article button{min-height:40px}}
+
+      #natal-cart-extras [data-postal-block]{border:1px solid #ddd;border-radius:4px;padding:18px 20px;margin:16px 0 24px}
+      #natal-cart-extras summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+      #natal-cart-extras summary::-webkit-details-marker{display:none}
+      #natal-cart-extras summary strong,#natal-cart-extras summary small{display:block;color:#333}
+      #natal-cart-extras summary strong{font-size:14px}
+      #natal-cart-extras summary small{margin-top:3px;font-size:12px}
+      #natal-cart-extras summary:after{content:'';border:solid #333;border-width:0 2px 2px 0;padding:4px;transform:rotate(45deg)}
+      #natal-cart-extras details[open] summary:after{transform:rotate(225deg)}
+      #natal-cart-extras [data-fan]{margin-left:auto;display:flex;padding-right:4px}
+      #natal-cart-extras [data-fan] img{width:28px;height:38px;object-fit:cover;border:2px solid white;box-shadow:0 1px 3px #0004;transform:rotate(-6deg)}
+      #natal-cart-extras [data-fan] img+img{margin-left:-10px;transform:rotate(3deg)}
+      #natal-cart-extras [data-fan] img:last-child{transform:rotate(8deg)}
+      #natal-cart-extras [data-postal-block] h2{border-top:1px solid #ddd;padding-top:14px;margin:14px 0 8px;font-size:13px}
+      #natal-cart-extras [data-cards]{display:block}
+      #natal-cart-extras [data-cards] article{display:grid;grid-template-columns:60px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 12px;align-items:center;border-top:1px solid #eee;padding:8px 0}
+      #natal-cart-extras [data-cards] strong{align-self:end;font-size:12px}
+      #natal-cart-extras [data-cards] article>span{grid-column:2;grid-row:2;align-self:start;font-size:12px}
+      #natal-cart-extras [data-cards] button{margin:0;grid-column:3;grid-row:1/3;background:white;color:#333;border:1px solid #333;min-height:40px;padding:0 14px;font-size:11px;font-weight:bold}
+      #natal-cart-extras [data-cards] button.zoom{grid-row:1/3;grid-column:1;padding:0;border:0;position:relative;cursor:zoom-in}
+      #natal-cart-extras .zoom img{width:60px;height:80px;object-fit:cover}
+      #natal-cart-extras dialog{padding:14px;max-width:92vw;border:0}
+      #natal-cart-extras dialog img{display:block;max-height:68vh;max-width:78vw;margin:8px auto}
+      #natal-cart-extras dialog::backdrop{background:#0009}
+      @media(max-width:767px){#natal-cart-extras [data-postal-block]{padding:14px}#natal-cart-extras [data-fan] img{width:24px;height:32px}#natal-cart-extras [data-fan] img:nth-child(3){display:none}#natal-cart-extras .zoom:after{content:'+';position:absolute;right:3px;bottom:3px;background:white;border-radius:50%;width:18px;line-height:18px;color:#333}}
+
+      #natal-cart-extras [data-postal-block]{box-sizing:border-box;font-family:'Metrocity-Book',Arial,sans-serif;color:#333}
+      #natal-cart-extras summary .postal-gift{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:#f2f2f2}
+      #natal-cart-extras summary strong{font:800 14px/1.3 'Metrocity-Medium',Arial,sans-serif}
+      #natal-cart-extras summary small{color:#555;line-height:1.3}
+      #natal-cart-extras [data-cards] strong{font-size:12px;line-height:1.3}
+      #natal-cart-extras [data-cards] button:not(.zoom){font:700 11px/1.2 'Metrocity-Medium',Arial,sans-serif;letter-spacing:.5px}
+      #natal-cart-extras .postal-hover{display:none}
+      @media(hover:hover) and (min-width:768px){
+        #natal-cart-extras .zoom:is(:hover,:focus-visible) .postal-hover{position:absolute;display:block;left:72px;top:50%;transform:translateY(-50%);width:240px;padding:8px;z-index:5;pointer-events:none;background:white;box-shadow:0 8px 24px #0004;color:#666;font-size:10px;text-transform:none}
+        #natal-cart-extras .postal-hover img{width:100%;height:auto;margin-bottom:6px}
+      }
+      #natal-cart-extras dialog{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(760px,88vw);height:min(84vh,850px);max-width:none;max-height:none;overflow:hidden;background:white}
+      #natal-cart-extras dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+      #natal-cart-extras dialog::backdrop{background:rgba(0,0,0,.75)}
+      #natal-cart-extras dialog img{width:100%;max-width:none;height:100%;max-height:none;margin:0;object-fit:contain;cursor:zoom-out}
+      #natal-cart-extras dialog strong,#natal-cart-extras dialog small{display:none}
+      #natal-cart-extras dialog button{position:absolute;border:0;background:white;color:#333;border-radius:50%;line-height:1;width:40px;height:40px;font-size:24px;padding:0}
+      #natal-cart-extras .postal-close{top:12px;right:12px}
+      #natal-cart-extras .postal-prev{left:16px;top:48%}
+      #natal-cart-extras .postal-next{right:16px;top:48%}
+      @media(max-width:767px){
+        #natal-cart-extras [data-postal-block]{width:calc(100vw - 32px);max-width:none;margin-inline:calc((100% - 100vw + 32px)/2)}
+        #natal-cart-extras summary strong{font-size:13px}
+        #natal-cart-extras dialog{background:transparent;color:white;width:100%;height:100%;padding:24px;gap:14px}
+        #natal-cart-extras dialog img{height:auto;max-height:70%;background:white}
+        #natal-cart-extras dialog strong,#natal-cart-extras dialog small{display:block;color:white}
+        #natal-cart-extras dialog strong{font-size:13px}
+        #natal-cart-extras dialog small{font-size:11px;color:#ddd}
+        #natal-cart-extras dialog .postal-close{position:static;align-self:flex-end;background:transparent;color:white}
+        #natal-cart-extras dialog .postal-prev,#natal-cart-extras dialog .postal-next{display:none}
+      }
+      #natal-cart-extras.rita-postais [data-cards] strong,
+      #natal-cart-extras.rita-postais [data-postal-block] summary strong {
+        font-family:'Metrocity-Bold',Arial,sans-serif;
+        font-weight:700;
+      }
+      @media(max-width:767px){
+        #natal-cart-extras.rita-postais [data-postal-block] summary{
+          border-radius:3px;
+          box-shadow:0 0 0 2px #333;
+        }
+        #natal-cart-extras.rita-postais [data-postal-block] summary strong,
+        #natal-cart-extras.rita-postais summary small{line-height:15px}
+        #natal-cart-extras.rita-postais summary small{max-width:155px}
+        #natal-cart-extras.rita-postais .zoom:after{
+          content:'';
+          width:18px;height:18px;bottom:2px;right:2px;
+          background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23333' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='6.5' cy='6.5' r='4'/%3E%3Cpath d='m10 10 3.5 3.5'/%3E%3C/svg%3E") center/11px no-repeat;
+          box-shadow:0 1px 3px #0003;
+        }
+      }
+      #natal-cart-extras.rita-postais .rita-premio:has([data-vale]:not(:empty)){
+        border:1px solid #ddd;border-radius:4px;padding:clamp(14px,2vw,24px);margin-bottom:18px
+      }
+      #natal-cart-extras.rita-postais [data-vale]:not(:empty){display:grid;gap:8px;color:#333}
+      #natal-cart-extras.rita-postais [data-vale] small{font:bold 10px/1.4 Arial,sans-serif;letter-spacing:1px;color:#666}
+      #natal-cart-extras.rita-postais [data-vale] p{font-size:14px;line-height:1.45;margin:0}
+      #natal-cart-extras.rita-postais [data-vale] b{color:#bb302a}
+      #natal-cart-extras.rita-postais [data-vale] progress{appearance:none;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:#e6e6e6}
+      #natal-cart-extras.rita-postais progress::-webkit-progress-bar{background:#e6e6e6}
+      #natal-cart-extras.rita-postais progress::-webkit-progress-value{background:#2e9e4f}
+      #natal-cart-extras.rita-postais progress::-moz-progress-bar{background:#2e9e4f}
+      #natal-cart-extras.rita-postais .vale-montantes{display:flex;justify-content:space-between;font-size:11px;color:#666}
+      #natal-cart-extras.rita-postais [data-vale] button{justify-self:start}
+      #natal-cart-extras.rita-postais [data-vale]:not(:empty)+[data-suggest]:not(:empty){border-top:1px solid #ddd;margin-top:14px;padding-top:14px}
+      #natal-cart-extras.rita-postais .suggest-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+      #natal-cart-extras.rita-postais .suggest-nav h2{flex:1;margin:0}
+      #natal-cart-extras.rita-postais .suggest-nav button{width:30px;height:30px;min-height:30px;padding:0;border:1px solid currentColor;color:#333;border-radius:50%;background:white;font:22px/1 Arial}
+      #natal-cart-extras.rita-postais .suggest-nav button:disabled{color:#bbb;cursor:default}
+      #natal-cart-extras.rita-postais .rita-premio:has(.rail){box-sizing:border-box;width:min(1200px,calc(100vw - 32px));margin-inline:calc((100% - min(1200px,100vw - 32px))/2);border:1px solid #ddd;border-radius:4px;padding:18px 20px}
+      #natal-cart-extras.rita-postais .rail{gap:14px;padding-bottom:0;scrollbar-width:none}
+      #natal-cart-extras.rita-postais .suggest-nav h2{font:700 12px/1.3 'Metrocity-Bold',Arial,sans-serif}
+      #natal-cart-extras.rita-postais .rail article{flex:0 0 calc((100% - 56px)/4.5)}
+      #natal-cart-extras.rita-postais .rail strong{flex:1;font:700 11px/1.3 'Metrocity-Bold',Arial,sans-serif}
+      #natal-cart-extras.rita-postais .rail .sg-brand{display:block;color:#666;font:400 11px/1.3 'Metrocity-Book',Arial,sans-serif}
+      #natal-cart-extras.rita-postais .rail article>span{font:700 11px/1.3 'Metrocity-Bold',Arial,sans-serif}
+      #natal-cart-extras.rita-postais .rail article button{height:32px;min-height:32px;font:bold 11px/1 Arial;letter-spacing:.5px}
+      #natal-cart-extras.rita-postais .rail select[hidden]{display:none}
+      @media(max-width:767px){
+        #natal-cart-extras.rita-postais .rita-premio:has(.rail){padding:14px}
+        #natal-cart-extras.rita-postais .rail{gap:8px}
+        #natal-cart-extras.rita-postais .rail article{flex-basis:calc((100% - 16px)/2.5)}
+      }
+    </style>
+    <div data-vale></div>
+    <div data-suggest></div>
+    <details data-postal-block><summary><i class="postal-gift" aria-hidden="true"><svg aria-hidden="true" fill="none" height="20" stroke="#333333" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><rect height="4" rx="1" width="18" x="3" y="8"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg></i><span><strong>Junta um postal de Natal à prenda</strong><small>6 modelos a 2,00 € · <u>Ver postais</u></small></span><span data-fan aria-hidden="true"></span></summary><h2>Postais de Natal a 2,00 €</h2><div data-cards></div></details><dialog aria-label="Postal ampliado"><button type="button" aria-label="Fechar" class="postal-close">×</button><img alt=""><strong></strong><small>Toca em qualquer sítio para fechar</small><button type="button" aria-label="Anterior" class="postal-prev">‹</button><button type="button" aria-label="Seguinte" class="postal-next">›</button></dialog><p role="status" aria-live="polite"></p>`;
+  anchor.after(section);
+  if(ritaView){
+    const wrapper=document.createElement('div');
+    wrapper.className='rita-premio';
+    const panel=section.querySelector('[data-vale]');
+    panel.before(wrapper);
+    wrapper.append(panel,section.querySelector('[data-suggest]'));
+  }
+  const rows=list?[...list.querySelectorAll('[id^="rdc-prd-dkt-"]')]:[];
+  const names=rows.map(r=>r.querySelector('.rdc-shop-prd-title')?.textContent.toLowerCase() || '');
+  const money=n=>(n/100).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+  const cents=e=>Math.round(Number((e?.textContent || '0').replace(/[^\d,]/g,'').replace(',','.'))*100);
+  const subtotal=cents(document.querySelector('#rdc-shop-order-resume-desktop tr:first-child .rdc-shop-prd-price-current'));
+  const footwear=names.some(n=>/sapatilh|sapato|bota|gazelle|sneaker/.test(n));
+  const suede=names.some(n=>/camurça|nobuck|gazelle/.test(n));
+  const clothing=names.some(n=>/t-shirt|casaco|sweat|calças|camisola/.test(n));
+  let busy=false;
+  async function add(id,source,button){
+    if (!id || busy) return;
+    busy=true;button.disabled=true;
+    const status=section.querySelector('[role=status]');
+    status.textContent='A adicionar ao teu carrinho…';
+    try {
+      const response=await fetch('/api/api.php/addToBasket/'+source+'/0/'+Number(id)+'/1/1',{credentials:'same-origin',cache:'no-store'});
+      const data=await response.json();
+      const cart=data.response?.cart;
+      if (!response.ok || !cart || !JSON.stringify(cart.items || []).match(new RegExp('(?:^|[^0-9])'+Number(id)+'(?:[^0-9]|$)'))) throw Error();
+      const removal=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]');
+      const encoded=removal && new URL(removal.href).searchParams.get('vid');
+      let activeCode='';
+      try {activeCode=encoded?atob(encoded):''} catch {}
+      if(/^(NATAL5-|NT-V5-)/i.test(activeCode))sessionStorage.setItem('nc-revalidate',JSON.stringify({code:activeCode,until:Date.now()+20000}));
+      location.reload();
+    } catch { status.textContent='Confirma os artigos do carrinho antes de tentares novamente.';busy=false;button.disabled=false; }
+  }
+  function card(p,postal=false){
+    const box=document.createElement('article'),img=document.createElement('img'),label=document.createElement('strong'),price=document.createElement('span'),button=document.createElement('button');
+    img.src=p.image;img.alt='';img.loading=postal?'eager':'lazy';label.textContent=p.name;price.textContent=money(postal?200:p.price);
+    box.append(img,label,price);let select;
+    if(ritaView && !postal){
+      const brand=document.createElement('span');
+      brand.className='sg-brand';
+      brand.textContent=p.brand ?? (/crep protect/i.test(p.name)?'Crep Protect':'Adidas Originals');
+      label.prepend(brand);
+    }
+    if(!postal && Object.keys(p.sizes).some(s=>!/^único$/i.test(s))){
+      select=document.createElement('select');select.setAttribute('aria-label','Tamanho de '+p.name);
+      select.add(new Option('Escolher tamanho',''));Object.entries(p.sizes).forEach(([s,v])=>select.add(new Option(s,v)));box.append(select);
+    }
+    const inCart=postal && rows.some(r=>r.id.endsWith('-'+p.id));
+    button.type='button';button.textContent=inCart?'No carrinho':'Adicionar';button.disabled=inCart||!!select;
+    if(select){
+      select.hidden=ritaView;
+      if(ritaView)button.disabled=false;
+      select.onchange=()=>button.disabled=!select.value;
+    }
+    button.addEventListener('click',()=>{
+      if(select && !select.value){select.hidden=false;select.focus();return}
+      add(postal?p.id:select?select.value:Object.values(p.sizes)[0],postal?3482:5,button);
+    });box.append(button);return box;
+  }
+  const zoom=section.querySelector('dialog');
+  const order=[399013,399009,399014,399012,399015,399011];
+  let activePostal;
+  const showPostal=id=>{
+    const item=cards.find(p=>p.id===id);
+    if(!item)return;
+    activePostal=id;
+    zoom.querySelector('img').src=item.image;
+    zoom.querySelector('img').alt=item.name;
+    zoom.querySelector('strong').textContent=item.name+' · 2,00 €';
+    zoom.querySelector('.postal-prev').hidden=id===order[0];
+    zoom.querySelector('.postal-next').hidden=id===order[order.length-1];
+    if(!zoom.open)zoom.showModal();
+  };
+  zoom.onclick=e=>{
+    if(e.target.closest('.postal-prev'))showPostal(order[order.indexOf(activePostal)-1]);
+    else if(e.target.closest('.postal-next'))showPostal(order[order.indexOf(activePostal)+1]);
+    else zoom.close();
+  };
+  for(const id of order){
+    const p=cards.find(item=>item.id===id);
+    if(!p)continue;
+    const row=card(p,true), img=row.querySelector('img');
+    if(order.indexOf(id)<3)section.querySelector('[data-fan]').append(img.cloneNode());
+    const closer=document.createElement('button');
+    closer.type='button';closer.className='zoom';closer.setAttribute('aria-label','Ampliar '+p.name);
+    img.replaceWith(closer);closer.append(img);
+    const preview=document.createElement('span');
+    preview.className='postal-hover';preview.setAttribute('aria-hidden','true');
+    preview.append(img.cloneNode(),'Clica para ampliar');closer.append(preview);
+    closer.onclick=()=>showPostal(id);
+    section.querySelector('[data-cards]').append(row);
+  }
+  const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>/^(NATAL5-|NT-V5-)/i.test(e.dataset.code));
+  const gazelle=names.some(n=>n.includes('gazelle indoor') && n.includes('camurça'));
+  let associated=[];
+  async function loadAssociations(){
+    const refs=new Set(rows.map(r=>r.querySelector('.rdc-shop-prd-reference-value')?.textContent.trim().replace(/^#\s*/,'').split('|')[0].trim()).filter(Boolean));
+    if(!ritaView || !refs.size || gazelle)return;
+    const response=await fetch('https://raw.githubusercontent.com/1marcomachado/upselling-json/main/upselling_final.json',{credentials:'omit'});
+    if(!response.ok)return;
+    const {produtos}=await response.json();
+    const byRef=new Map();
+    for(const p of produtos){
+      byRef.set(p.mpn,p);
+      if(p.reference)byRef.set(p.reference,p);
+    }
+    const related=new Set();
+    for(const ref of refs)for(const mpn of byRef.get(ref)?.sugestoes || [])related.add(mpn);
+    for(const mpn of related){
+      const p=byRef.get(mpn);
+      if(!p || refs.has(p.mpn) || refs.has(p.reference))continue;
+      const sizes=Object.fromEntries((p.variantes || []).filter(v=>v.availability==='in stock' && v.size && Number(v.id)>0).map(v=>[v.size,v.id]));
+      const price=Math.round((Number(p.sale_price)||Number(p.price))*100);
+      const name=p.title?.pt || (typeof p.title==='string' && p.title);
+      if(name && price>0 && Object.keys(sizes).length && p.image)associated.push({name,brand:p.brand || '',price,sizes,image:p.image,discounted:price<Math.round(Number(p.price)*100)});
+    }
+    if(associated.length)render();
+  }
+  let railObserver;
+  function render(){
+    railObserver?.disconnect();
+    const voucher=coupon();
+    const eligibleRows=rows.filter(r=>!r.querySelector('.rdc-shop-prd-price-old,.rdc-shop-prd-price-before,del,s')&&!/postal de natal|cartão presente/i.test(r.textContent));
+    const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current')),0));
+    const gap=Math.max(0,6000-eligible);
+    const panel=section.querySelector('[data-vale]');panel.replaceChildren();
+    const applied=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)/i);
+    if(ritaView && (voucher || applied)){
+      panel.innerHTML='<small>PRÉMIO DA RODA DA SORTE</small><p></p>';
+      const description=panel.querySelector('p');
+      if(applied) description.textContent='Vale da roda de 5 € aplicado.';
+      else if(gap){
+        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> em artigos sem desconto para usares o teu vale de 5 €.';
+        description.querySelector('b').textContent=money(gap);
+      }else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Já podes aplicar o teu vale de 5 € nesta compra.';
+      const progress=document.createElement('progress');
+      progress.max=6000;progress.value=applied?6000:Math.min(eligible,6000);
+      progress.setAttribute('aria-label','Valor elegível para o vale de 5 €');
+      progress.setAttribute('aria-valuetext',gap && !applied?money(eligible)+' de 60 €':'Mínimo de 60 € atingido');
+      panel.append(progress);
+      if(gap && !applied){
+        const labels=document.createElement('div');
+        labels.className='vale-montantes';
+        labels.innerHTML='<span></span><span>60 €</span>';
+        labels.firstChild.textContent=money(eligible);
+        panel.append(labels);
+      }
+    }
+    if(!ritaView && applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(!applied && (voucher || (!ritaView && gap))){
+      if(!ritaView){
+      const p=document.createElement('p');p.textContent=gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos 60 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.';
+      panel.append(p);
+      }
+      if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
+        let pending;try{pending=JSON.parse(sessionStorage.getItem('nc-revalidate'))}catch{}
+        if(pending){sessionStorage.removeItem('nc-revalidate');if(pending.until>Date.now()&&pending.code.toUpperCase()===voucher.dataset.code.toUpperCase())queueMicrotask(()=>b.click())}
+      }
+    }
+    const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
+    if(ritaView && (applied || (voucher && !gap)))return;
+    const suggestionGap=ritaView && (!voucher || applied)?0:gap;
+    const seen=new Set(names);
+    const useAssociations=ritaView && associated.length>0;
+    const matches=(useAssociations?associated:products).filter(p=>{
+      const n=p.name.toLowerCase();if(seen.has(n) || (suggestionGap && p.discounted))return false;
+      if(useAssociations){seen.add(n);return true}
+      if(!suggestionGap&&p.price>subtotal*.3)return false;
+      if(/camurça|nobuck/.test(n)&&!suede)return false;
+      if(/crep protect/.test(n)?!footwear:!(footwear||clothing))return false;
+      seen.add(n);return true;
+        });
+    const completes=matches.filter(p=>p.price>=suggestionGap);
+    const shortlist=(suggestionGap && completes.length?completes:matches).sort((a,b)=>suggestionGap?Math.abs(a.price-suggestionGap)-Math.abs(b.price-suggestionGap):0);
+    const chosen=shortlist.slice(0,useAssociations?16:7);
+    if(ritaView && !useAssociations){
+      const groups=new Map();
+      for(const product of shortlist){
+        const family=/crep protect/i.test(product.name)?'cuidado':product.name.split(' ')[0];
+        if(!groups.has(family))groups.set(family,[]);
+        groups.get(family).push(product);
+      }
+      chosen.length=0;
+      for(let index=0;index<shortlist.length && chosen.length<7;index++){
+        for(const group of groups.values())if(group[index] && chosen.length<7)chosen.push(group[index]);
+      }
+    }
+    if(ritaView && !suggestionGap && gazelle){
+      const socks={name:'Meias de Cano Médio Adidas 3-Stripes Brancas (3 Pares)',price:1499,image:'https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/JV7401_1.jpg?v=1778748475',sizes:{M:408951,L:408950}};
+      const cap={name:'Boné Adidas Adicolor Classic Trefoil Baseball Castanho',price:1999,image:'https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KC8037_1.jpg?v=1772558328',sizes:{'XS/S':407635}};
+      const pool=shortlist.slice();
+      for(const extra of [cap,socks]){
+        if(!names.includes(extra.name.toLowerCase()) && extra.price<=subtotal*.3)pool.push(extra);
+      }
+      const order=['revitalizante','classic trefoil baseball castanho','essentials caqui','protetor impermeável','trucker bege','essentials branca','cano médio adidas','borracha crep'];
+      chosen.length=0;
+      for(const term of order){
+        const item=pool.find(p=>p.name.toLowerCase().includes(term));
+        if(item)chosen.push(item);
+      }
+    }
+    if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=suggestionGap?(completes.length?'Junta um destes artigos e chega lá':'Artigos para te aproximares do mínimo'):'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
+    if(ritaView && chosen.length){
+      const rail=suggestions.querySelector('.rail');
+      const nav=document.createElement('div');
+      nav.className='suggest-nav';
+      suggestions.prepend(nav);
+      nav.append(suggestions.querySelector('h2'));
+      const arrows=[-1,1].map(direction=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.textContent=direction<0?'‹':'›';
+        button.setAttribute('aria-label',direction<0?'Sugestão anterior':'Sugestão seguinte');
+        button.onclick=()=>rail.scrollBy({left:direction*(rail.firstElementChild.offsetWidth+parseFloat(getComputedStyle(rail).columnGap)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        nav.append(button);
+        return button;
+      });
+      const updateArrows=()=>{
+        arrows[0].disabled=rail.scrollLeft<=1;
+        arrows[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1;
+      };
+      rail.addEventListener('scroll',updateArrows,{passive:true});
+      railObserver=new ResizeObserver(updateArrows);
+      railObserver.observe(rail);
+      updateArrows();
+    }
+  }
+  if(!list)return;
+  render();
+  loadAssociations().catch(()=>{});
+  const footer=document.querySelector('#wrapper-shoppingbag-shop-footer');
+  if(footer){let current=coupon();new MutationObserver(()=>{const next=coupon();if(next!==current){current=next;render()}}).observe(footer,{childList:true,subtree:true})}
+})();
