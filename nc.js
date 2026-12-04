@@ -137,6 +137,7 @@
       #natal-cart-extras.rita-postais .suggest-nav button:disabled{color:#bbb;cursor:default}
       #natal-cart-extras.rita-postais .rita-premio:has(.rail){box-sizing:border-box;width:min(1200px,calc(100vw - 32px));margin-inline:calc((100% - min(1200px,100vw - 32px))/2);border:1px solid #ddd;border-radius:4px;padding:18px 20px}
       #natal-cart-extras.rita-postais .rail{gap:14px;padding-bottom:0;scrollbar-width:none}
+      #natal-cart-extras.rita-postais .suggest-nav h2{font:700 12px/1.3 'Metrocity-Bold',Arial,sans-serif}
       #natal-cart-extras.rita-postais .rail article{flex:0 0 calc((100% - 56px)/4.5)}
       #natal-cart-extras.rita-postais .rail strong{flex:1;font:700 11px/1.3 'Metrocity-Bold',Arial,sans-serif}
       #natal-cart-extras.rita-postais .rail .sg-brand{display:block;color:#666;font:400 11px/1.3 'Metrocity-Book',Arial,sans-serif}
