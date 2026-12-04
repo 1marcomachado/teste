@@ -117,11 +117,32 @@
           box-shadow:0 1px 3px #0003;
         }
       }
+      #natal-cart-extras.rita-postais .rita-premio:has([data-vale]:not(:empty)){
+        border:1px solid #ddd;border-radius:4px;padding:clamp(14px,2vw,24px);margin-bottom:18px
+      }
+      #natal-cart-extras.rita-postais [data-vale]:not(:empty){display:grid;gap:8px;color:#333}
+      #natal-cart-extras.rita-postais [data-vale] small{font:bold 10px/1.4 Arial,sans-serif;letter-spacing:1px;color:#666}
+      #natal-cart-extras.rita-postais [data-vale] p{font-size:14px;line-height:1.45;margin:0}
+      #natal-cart-extras.rita-postais [data-vale] b{color:#bb302a}
+      #natal-cart-extras.rita-postais [data-vale] progress{appearance:none;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:#e6e6e6}
+      #natal-cart-extras.rita-postais progress::-webkit-progress-bar{background:#e6e6e6}
+      #natal-cart-extras.rita-postais progress::-webkit-progress-value{background:#2e9e4f}
+      #natal-cart-extras.rita-postais progress::-moz-progress-bar{background:#2e9e4f}
+      #natal-cart-extras.rita-postais .vale-montantes{display:flex;justify-content:space-between;font-size:11px;color:#666}
+      #natal-cart-extras.rita-postais [data-vale] button{justify-self:start}
+      #natal-cart-extras.rita-postais [data-vale]:not(:empty)+[data-suggest]:not(:empty){border-top:1px solid #ddd;margin-top:14px;padding-top:14px}
     </style>
     <div data-vale></div>
     <div data-suggest></div>
     <details data-postal-block><summary><i class="postal-gift" aria-hidden="true"><svg aria-hidden="true" fill="none" height="20" stroke="#333333" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><rect height="4" rx="1" width="18" x="3" y="8"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg></i><span><strong>Junta um postal de Natal à prenda</strong><small>6 modelos a 2,00 € · <u>Ver postais</u></small></span><span data-fan aria-hidden="true"></span></summary><h2>Postais de Natal a 2,00 €</h2><div data-cards></div></details><dialog aria-label="Postal ampliado"><button type="button" aria-label="Fechar" class="postal-close">×</button><img alt=""><strong></strong><small>Toca em qualquer sítio para fechar</small><button type="button" aria-label="Anterior" class="postal-prev">‹</button><button type="button" aria-label="Seguinte" class="postal-next">›</button></dialog><p role="status" aria-live="polite"></p>`;
   anchor.after(section);
+  if(ritaView){
+    const wrapper=document.createElement('div');
+    wrapper.className='rita-premio';
+    const panel=section.querySelector('[data-vale]');
+    panel.before(wrapper);
+    wrapper.append(panel,section.querySelector('[data-suggest]'));
+  }
   const rows=list?[...list.querySelectorAll('[id^="rdc-prd-dkt-"]')]:[];
   for(const row of list?.querySelectorAll('.rdc-shop-prd') || []){
     const price=row.querySelector('.rdc-shop-prd-price-current');
@@ -214,25 +235,59 @@
     const gap=Math.max(0,6000-eligible);
     const panel=section.querySelector('[data-vale]');panel.replaceChildren();
     const applied=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)/i);
-    if(applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(voucher || gap){
+    if(ritaView && (voucher || applied)){
+      panel.innerHTML='<small>PRÉMIO DA RODA DA SORTE</small><p></p>';
+      const description=panel.querySelector('p');
+      if(applied) description.textContent='Vale da roda de 5 € aplicado.';
+      else if(gap){
+        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> em artigos sem desconto para usares o teu vale de 5 €.';
+        description.querySelector('b').textContent=money(gap);
+        const progress=document.createElement('progress');
+        progress.max=6000;progress.value=eligible;
+        progress.setAttribute('aria-label','Valor elegível para o vale de 5 €');
+        progress.setAttribute('aria-valuetext',money(eligible)+' de 60 €');
+        const labels=document.createElement('div');
+        labels.className='vale-montantes';
+        labels.innerHTML='<span></span><span>60 €</span>';
+        labels.firstChild.textContent=money(eligible);
+        panel.append(progress,labels);
+      }else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Já podes aplicar o teu vale de 5 € nesta compra.';
+    }
+    if(!ritaView && applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(!applied && (voucher || (!ritaView && gap))){
+      if(!ritaView){
       const p=document.createElement('p');p.textContent=gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos 60 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.';
       panel.append(p);
+      }
       if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
         let pending;try{pending=JSON.parse(sessionStorage.getItem('nc-revalidate'))}catch{}
         if(pending){sessionStorage.removeItem('nc-revalidate');if(pending.until>Date.now()&&pending.code.toUpperCase()===voucher.dataset.code.toUpperCase())queueMicrotask(()=>b.click())}
       }
     }
     const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
+    const suggestionGap=ritaView && (!voucher || applied)?0:gap;
     const seen=new Set(names);
     const matches=products.filter(p=>{
-      const n=p.name.toLowerCase();if(seen.has(n)||(!gap&&p.price>subtotal*.3))return false;
+      const n=p.name.toLowerCase();if(seen.has(n)||(!suggestionGap&&p.price>subtotal*.3))return false;
       if(/camurça|nobuck/.test(n)&&!suede)return false;
       if(/crep protect/.test(n)?!footwear:!(footwear||clothing))return false;
       seen.add(n);return true;
         });
-    const completes=matches.filter(p=>p.price>=gap);
-    const chosen=(gap && completes.length?completes:matches).sort((a,b)=>gap?Math.abs(a.price-gap)-Math.abs(b.price-gap):0).slice(0,7);
-    if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=gap?(completes.length?'Junta um destes artigos e chega lá':'Artigos para te aproximares do mínimo'):'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
+    const completes=matches.filter(p=>p.price>=suggestionGap);
+    const shortlist=(suggestionGap && completes.length?completes:matches).sort((a,b)=>suggestionGap?Math.abs(a.price-suggestionGap)-Math.abs(b.price-suggestionGap):0);
+    const chosen=shortlist.slice(0,7);
+    if(ritaView){
+      const groups=new Map();
+      for(const product of shortlist){
+        const family=/crep protect/i.test(product.name)?'cuidado':product.name.split(' ')[0];
+        if(!groups.has(family))groups.set(family,[]);
+        groups.get(family).push(product);
+      }
+      chosen.length=0;
+      for(let index=0;index<shortlist.length && chosen.length<7;index++){
+        for(const group of groups.values())if(group[index] && chosen.length<7)chosen.push(group[index]);
+      }
+    }
+    if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=suggestionGap?(completes.length?'Junta um destes artigos e chega lá':'Artigos para te aproximares do mínimo'):'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
   }
   if(!list)return;
   render();
