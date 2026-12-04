@@ -131,6 +131,10 @@
       #natal-cart-extras.rita-postais .vale-montantes{display:flex;justify-content:space-between;font-size:11px;color:#666}
       #natal-cart-extras.rita-postais [data-vale] button{justify-self:start}
       #natal-cart-extras.rita-postais [data-vale]:not(:empty)+[data-suggest]:not(:empty){border-top:1px solid #ddd;margin-top:14px;padding-top:14px}
+      #natal-cart-extras.rita-postais .suggest-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+      #natal-cart-extras.rita-postais .suggest-nav h2{flex:1;margin:0}
+      #natal-cart-extras.rita-postais .suggest-nav button{width:30px;height:30px;min-height:30px;padding:0;border:1px solid currentColor;color:#333;border-radius:50%;background:white;font:22px/1 Arial}
+      #natal-cart-extras.rita-postais .suggest-nav button:disabled{color:#bbb;cursor:default}
     </style>
     <div data-vale></div>
     <div data-suggest></div>
@@ -228,7 +232,9 @@
     section.querySelector('[data-cards]').append(row);
   }
   const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>/^(NATAL5-|NT-V5-)/i.test(e.dataset.code));
+  let railObserver;
   function render(){
+    railObserver?.disconnect();
     const voucher=coupon();
     const eligibleRows=rows.filter(r=>!r.querySelector('.rdc-shop-prd-price-old,.rdc-shop-prd-price-before,del,s')&&!/postal de natal|cartão presente/i.test(r.textContent));
     const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current')),0));
@@ -242,16 +248,19 @@
       else if(gap){
         description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> em artigos sem desconto para usares o teu vale de 5 €.';
         description.querySelector('b').textContent=money(gap);
-        const progress=document.createElement('progress');
-        progress.max=6000;progress.value=eligible;
-        progress.setAttribute('aria-label','Valor elegível para o vale de 5 €');
-        progress.setAttribute('aria-valuetext',money(eligible)+' de 60 €');
+      }else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Já podes aplicar o teu vale de 5 € nesta compra.';
+      const progress=document.createElement('progress');
+      progress.max=6000;progress.value=applied?6000:Math.min(eligible,6000);
+      progress.setAttribute('aria-label','Valor elegível para o vale de 5 €');
+      progress.setAttribute('aria-valuetext',gap && !applied?money(eligible)+' de 60 €':'Mínimo de 60 € atingido');
+      panel.append(progress);
+      if(gap && !applied){
         const labels=document.createElement('div');
         labels.className='vale-montantes';
         labels.innerHTML='<span></span><span>60 €</span>';
         labels.firstChild.textContent=money(eligible);
-        panel.append(progress,labels);
-      }else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Já podes aplicar o teu vale de 5 € nesta compra.';
+        panel.append(labels);
+      }
     }
     if(!ritaView && applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(!applied && (voucher || (!ritaView && gap))){
       if(!ritaView){
@@ -264,6 +273,7 @@
       }
     }
     const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
+    if(ritaView && (applied || (voucher && !gap)))return;
     const suggestionGap=ritaView && (!voucher || applied)?0:gap;
     const seen=new Set(names);
     const matches=products.filter(p=>{
@@ -288,6 +298,30 @@
       }
     }
     if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=suggestionGap?(completes.length?'Junta um destes artigos e chega lá':'Artigos para te aproximares do mínimo'):'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
+    if(ritaView && chosen.length){
+      const rail=suggestions.querySelector('.rail');
+      const nav=document.createElement('div');
+      nav.className='suggest-nav';
+      suggestions.prepend(nav);
+      nav.append(suggestions.querySelector('h2'));
+      const arrows=[-1,1].map(direction=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.textContent=direction<0?'‹':'›';
+        button.setAttribute('aria-label',direction<0?'Sugestão anterior':'Sugestão seguinte');
+        button.onclick=()=>rail.scrollBy({left:direction*(rail.firstElementChild.offsetWidth+parseFloat(getComputedStyle(rail).columnGap)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        nav.append(button);
+        return button;
+      });
+      const updateArrows=()=>{
+        arrows[0].disabled=rail.scrollLeft<=1;
+        arrows[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1;
+      };
+      rail.addEventListener('scroll',updateArrows,{passive:true});
+      railObserver=new ResizeObserver(updateArrows);
+      railObserver.observe(rail);
+      updateArrows();
+    }
   }
   if(!list)return;
   render();
