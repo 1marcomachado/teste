@@ -36,8 +36,11 @@
       const data=await response.json();
       const cart=data.response?.cart;
       if (!response.ok || !cart || !JSON.stringify(cart.items || []).match(new RegExp('(?:^|[^0-9])'+Number(id)+'(?:[^0-9]|$)'))) throw Error();
-      const activeCode=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)[A-Z0-9-]+/i)?.[0];
-      if(activeCode)sessionStorage.setItem('nc-revalidate',JSON.stringify({code:activeCode,until:Date.now()+20000}));
+      const removal=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]');
+      const encoded=removal && new URL(removal.href).searchParams.get('vid');
+      let activeCode='';
+      try {activeCode=encoded?atob(encoded):''} catch {}
+      if(/^(NATAL5-|NT-V5-)/i.test(activeCode))sessionStorage.setItem('nc-revalidate',JSON.stringify({code:activeCode,until:Date.now()+20000}));
       location.reload();
     } catch { status.textContent='Confirma os artigos do carrinho antes de tentares novamente.';busy=false;button.disabled=false; }
   }
