@@ -57,4 +57,4 @@ if(location.hostname==='www.bzronline.com'&&new URLSearchParams(location.search)
   document.body.appendChild(frame);
   frame.focus();
 })();
-;if(location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-demo')==='1' && new URLSearchParams(location.search).get('natal')==='carrinho'){const s=document.createElement('script');s.src="https://cdn.jsdelivr.net/gh/1marcomachado/teste@296a8f6/carrinho-natal-demo.js";document.head.append(s)}
+;if(location.pathname==='/pt/'&&new URLSearchParams(location.search).get('natal-demo')==='1'&&new URLSearchParams(location.search).get('natal')==='carrinho')location.replace('/checkout/v1/?id=1&natal-demo=1');
