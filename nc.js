@@ -135,6 +135,19 @@
       #natal-cart-extras.rita-postais .suggest-nav h2{flex:1;margin:0}
       #natal-cart-extras.rita-postais .suggest-nav button{width:30px;height:30px;min-height:30px;padding:0;border:1px solid currentColor;color:#333;border-radius:50%;background:white;font:22px/1 Arial}
       #natal-cart-extras.rita-postais .suggest-nav button:disabled{color:#bbb;cursor:default}
+      #natal-cart-extras.rita-postais .rita-premio:has(.rail){box-sizing:border-box;width:min(1200px,calc(100vw - 32px));margin-inline:calc((100% - min(1200px,100vw - 32px))/2);border:1px solid #ddd;border-radius:4px;padding:18px 20px}
+      #natal-cart-extras.rita-postais .rail{gap:14px;padding-bottom:0;scrollbar-width:none}
+      #natal-cart-extras.rita-postais .rail article{flex:0 0 calc((100% - 56px)/4.5)}
+      #natal-cart-extras.rita-postais .rail strong{flex:1;font:700 11px/1.3 'Metrocity-Bold',Arial,sans-serif}
+      #natal-cart-extras.rita-postais .rail .sg-brand{display:block;color:#666;font:400 11px/1.3 'Metrocity-Book',Arial,sans-serif}
+      #natal-cart-extras.rita-postais .rail article>span{font:700 11px/1.3 'Metrocity-Bold',Arial,sans-serif}
+      #natal-cart-extras.rita-postais .rail article button{height:32px;min-height:32px;font:bold 11px/1 Arial;letter-spacing:.5px}
+      #natal-cart-extras.rita-postais .rail select[hidden]{display:none}
+      @media(max-width:767px){
+        #natal-cart-extras.rita-postais .rita-premio:has(.rail){padding:14px}
+        #natal-cart-extras.rita-postais .rail{gap:8px}
+        #natal-cart-extras.rita-postais .rail article{flex-basis:calc((100% - 16px)/2.5)}
+      }
     </style>
     <div data-vale></div>
     <div data-suggest></div>
@@ -189,14 +202,27 @@
     const box=document.createElement('article'),img=document.createElement('img'),label=document.createElement('strong'),price=document.createElement('span'),button=document.createElement('button');
     img.src=p.image;img.alt='';img.loading=postal?'eager':'lazy';label.textContent=p.name;price.textContent=money(postal?200:p.price);
     box.append(img,label,price);let select;
+    if(ritaView && !postal){
+      const brand=document.createElement('span');
+      brand.className='sg-brand';
+      brand.textContent=/crep protect/i.test(p.name)?'Crep Protect':'Adidas Originals';
+      label.prepend(brand);
+    }
     if(!postal && Object.keys(p.sizes).some(s=>!/^único$/i.test(s))){
       select=document.createElement('select');select.setAttribute('aria-label','Tamanho de '+p.name);
       select.add(new Option('Escolher tamanho',''));Object.entries(p.sizes).forEach(([s,v])=>select.add(new Option(s,v)));box.append(select);
     }
     const inCart=postal && rows.some(r=>r.id.endsWith('-'+p.id));
     button.type='button';button.textContent=inCart?'No carrinho':'Adicionar';button.disabled=inCart||!!select;
-    if(select)select.onchange=()=>button.disabled=!select.value;
-    button.addEventListener('click',()=>add(postal?p.id:select?select.value:Object.values(p.sizes)[0],postal?3482:5,button));box.append(button);return box;
+    if(select){
+      select.hidden=ritaView;
+      if(ritaView)button.disabled=false;
+      select.onchange=()=>button.disabled=!select.value;
+    }
+    button.addEventListener('click',()=>{
+      if(select && !select.value){select.hidden=false;select.focus();return}
+      add(postal?p.id:select?select.value:Object.values(p.sizes)[0],postal?3482:5,button);
+    });box.append(button);return box;
   }
   const zoom=section.querySelector('dialog');
   const order=[399013,399009,399014,399012,399015,399011];
@@ -295,6 +321,20 @@
       chosen.length=0;
       for(let index=0;index<shortlist.length && chosen.length<7;index++){
         for(const group of groups.values())if(group[index] && chosen.length<7)chosen.push(group[index]);
+      }
+    }
+    if(ritaView && !suggestionGap && names.some(n=>n.includes('gazelle indoor') && n.includes('camurça'))){
+      const socks={name:'Meias de Cano Médio Adidas 3-Stripes Brancas (3 Pares)',price:1499,image:'https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/JV7401_1.jpg?v=1778748475',sizes:{M:408951,L:408950}};
+      const cap={name:'Boné Adidas Adicolor Classic Trefoil Baseball Castanho',price:1999,image:'https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KC8037_1.jpg?v=1772558328',sizes:{'XS/S':407635}};
+      const pool=shortlist.slice();
+      for(const extra of [cap,socks]){
+        if(!names.includes(extra.name.toLowerCase()) && extra.price<=subtotal*.3)pool.push(extra);
+      }
+      const order=['revitalizante','classic trefoil baseball castanho','essentials caqui','protetor impermeável','trucker bege','essentials branca','cano médio adidas','borracha crep'];
+      chosen.length=0;
+      for(const term of order){
+        const item=pool.find(p=>p.name.toLowerCase().includes(term));
+        if(item)chosen.push(item);
       }
     }
     if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=suggestionGap?(completes.length?'Junta um destes artigos e chega lá':'Artigos para te aproximares do mínimo'):'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
