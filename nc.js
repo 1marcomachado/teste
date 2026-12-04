@@ -97,6 +97,12 @@
         font-weight:700;
       }
       @media(max-width:767px){
+        #natal-cart-extras.rita-postais [data-postal-block] summary{
+          border-radius:3px;
+          box-shadow:0 0 0 2px #333;
+        }
+        #natal-cart-extras.rita-postais [data-postal-block] summary strong,
+        #natal-cart-extras.rita-postais summary small{line-height:15px}
         #natal-cart-extras.rita-postais summary small{max-width:155px}
         #natal-cart-extras.rita-postais .zoom:after{
           content:'';
