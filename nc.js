@@ -58,10 +58,42 @@
       #natal-cart-extras dialog img{display:block;max-height:68vh;max-width:78vw;margin:8px auto}
       #natal-cart-extras dialog::backdrop{background:#0009}
       @media(max-width:767px){#natal-cart-extras [data-postal-block]{padding:14px}#natal-cart-extras [data-fan] img{width:24px;height:32px}#natal-cart-extras [data-fan] img:nth-child(3){display:none}#natal-cart-extras .zoom:after{content:'+';position:absolute;right:3px;bottom:3px;background:white;border-radius:50%;width:18px;line-height:18px;color:#333}}
+
+      #natal-cart-extras [data-postal-block]{box-sizing:border-box;font-family:'Metrocity-Book',Arial,sans-serif;color:#333}
+      #natal-cart-extras summary .postal-gift{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:#f2f2f2}
+      #natal-cart-extras summary strong{font:800 14px/1.3 'Metrocity-Medium',Arial,sans-serif}
+      #natal-cart-extras summary small{color:#555;line-height:1.3}
+      #natal-cart-extras [data-cards] strong{font-size:12px;line-height:1.3}
+      #natal-cart-extras [data-cards] button:not(.zoom){font:700 11px/1.2 'Metrocity-Medium',Arial,sans-serif;letter-spacing:.5px}
+      #natal-cart-extras .postal-hover{display:none}
+      @media(hover:hover) and (min-width:768px){
+        #natal-cart-extras .zoom:is(:hover,:focus-visible) .postal-hover{position:absolute;display:block;left:72px;top:50%;transform:translateY(-50%);width:240px;padding:8px;z-index:5;pointer-events:none;background:white;box-shadow:0 8px 24px #0004;color:#666;font-size:10px;text-transform:none}
+        #natal-cart-extras .postal-hover img{width:100%;height:auto;margin-bottom:6px}
+      }
+      #natal-cart-extras dialog{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(760px,88vw);height:min(84vh,850px);max-width:none;max-height:none;overflow:hidden;background:white}
+      #natal-cart-extras dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+      #natal-cart-extras dialog::backdrop{background:rgba(0,0,0,.75)}
+      #natal-cart-extras dialog img{width:100%;max-width:none;height:100%;max-height:none;margin:0;object-fit:contain;cursor:zoom-out}
+      #natal-cart-extras dialog strong,#natal-cart-extras dialog small{display:none}
+      #natal-cart-extras dialog button{position:absolute;border:0;background:white;color:#333;border-radius:50%;line-height:1;width:40px;height:40px;font-size:24px;padding:0}
+      #natal-cart-extras .postal-close{top:12px;right:12px}
+      #natal-cart-extras .postal-prev{left:16px;top:48%}
+      #natal-cart-extras .postal-next{right:16px;top:48%}
+      @media(max-width:767px){
+        #natal-cart-extras [data-postal-block]{width:calc(100vw - 32px);max-width:none;margin-inline:calc((100% - 100vw + 32px)/2)}
+        #natal-cart-extras summary strong{font-size:13px}
+        #natal-cart-extras dialog{background:transparent;color:white;width:100%;height:100%;padding:24px;gap:14px}
+        #natal-cart-extras dialog img{height:auto;max-height:70%;background:white}
+        #natal-cart-extras dialog strong,#natal-cart-extras dialog small{display:block;color:white}
+        #natal-cart-extras dialog strong{font-size:13px}
+        #natal-cart-extras dialog small{font-size:11px;color:#ddd}
+        #natal-cart-extras dialog .postal-close{position:static;align-self:flex-end;background:transparent;color:white}
+        #natal-cart-extras dialog .postal-prev,#natal-cart-extras dialog .postal-next{display:none}
+      }
     </style>
     <div data-vale></div>
     <div data-suggest></div>
-    <details data-postal-block><summary><span><strong>Junta um postal de Natal à prenda</strong><small>6 modelos a 2,00 € · <u>Ver postais</u></small></span><span data-fan aria-hidden="true"></span></summary><h2>Postais de Natal a 2,00 €</h2><div data-cards></div></details><dialog aria-label="Postal ampliado"><strong></strong><img alt=""><form method="dialog"><button>Fechar</button></form></dialog><p role="status" aria-live="polite"></p>`;
+    <details data-postal-block><summary><i class="postal-gift" aria-hidden="true"><svg aria-hidden="true" fill="none" height="20" stroke="#333333" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><rect height="4" rx="1" width="18" x="3" y="8"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg></i><span><strong>Junta um postal de Natal à prenda</strong><small>6 modelos a 2,00 € · <u>Ver postais</u></small></span><span data-fan aria-hidden="true"></span></summary><h2>Postais de Natal a 2,00 €</h2><div data-cards></div></details><dialog aria-label="Postal ampliado"><button type="button" aria-label="Fechar" class="postal-close">×</button><img alt=""><strong></strong><small>Toca em qualquer sítio para fechar</small><button type="button" aria-label="Anterior" class="postal-prev">‹</button><button type="button" aria-label="Seguinte" class="postal-next">›</button></dialog><p role="status" aria-live="polite"></p>`;
   anchor.after(section);
   const rows=list?[...list.querySelectorAll('[id^="rdc-prd-dkt-"]')]:[];
   for(const row of list?.querySelectorAll('.rdc-shop-prd') || []){
@@ -116,6 +148,23 @@
   }
   const zoom=section.querySelector('dialog');
   const order=[399013,399009,399014,399012,399015,399011];
+  let activePostal;
+  const showPostal=id=>{
+    const item=cards.find(p=>p.id===id);
+    if(!item)return;
+    activePostal=id;
+    zoom.querySelector('img').src=item.image;
+    zoom.querySelector('img').alt=item.name;
+    zoom.querySelector('strong').textContent=item.name+' · 2,00 €';
+    zoom.querySelector('.postal-prev').hidden=id===order[0];
+    zoom.querySelector('.postal-next').hidden=id===order[order.length-1];
+    if(!zoom.open)zoom.showModal();
+  };
+  zoom.onclick=e=>{
+    if(e.target.closest('.postal-prev'))showPostal(order[order.indexOf(activePostal)-1]);
+    else if(e.target.closest('.postal-next'))showPostal(order[order.indexOf(activePostal)+1]);
+    else zoom.close();
+  };
   for(const id of order){
     const p=cards.find(item=>item.id===id);
     if(!p)continue;
@@ -124,7 +173,10 @@
     const closer=document.createElement('button');
     closer.type='button';closer.className='zoom';closer.setAttribute('aria-label','Ampliar '+p.name);
     img.replaceWith(closer);closer.append(img);
-    closer.onclick=()=>{zoom.querySelector('strong').textContent=p.name;zoom.querySelector('img').src=p.image;zoom.querySelector('img').alt=p.name;zoom.showModal()};
+    const preview=document.createElement('span');
+    preview.className='postal-hover';preview.setAttribute('aria-hidden','true');
+    preview.append(img.cloneNode(),'Clica para ampliar');closer.append(preview);
+    closer.onclick=()=>showPostal(id);
     section.querySelector('[data-cards]').append(row);
   }
   const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>/^(NATAL5-|NT-V5-)/i.test(e.dataset.code));
