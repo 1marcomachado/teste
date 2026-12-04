@@ -63,11 +63,11 @@
     const voucher=coupon();
     const eligibleRows=rows.filter(r=>!r.querySelector('.rdc-shop-prd-price-old,.rdc-shop-prd-price-before,del,s')&&!/postal de natal|cartão presente/i.test(r.textContent));
     const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current'))*Number(r.querySelector('.qtd')?.value||1),0));
-    const gap=voucher?Math.max(0,6000-eligible):0;
+    const gap=Math.max(0,6000-eligible);
     const panel=section.querySelector('[data-vale]');panel.replaceChildren();
     const applied=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)/i);
-    if(applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(voucher){
-      const p=document.createElement('p');p.textContent=gap?'Estás quase! Faltam '+money(gap)+' em artigos elegíveis para usares o teu vale de 5 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.';
+    if(applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(voucher || gap){
+      const p=document.createElement('p');p.textContent=gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos 60 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.';
       panel.append(p);
       if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
         let pending;try{pending=JSON.parse(sessionStorage.getItem('nc-revalidate'))}catch{}
@@ -76,13 +76,15 @@
     }
     const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
     const seen=new Set(names);
-    const chosen=products.filter(p=>{
+    const matches=products.filter(p=>{
       const n=p.name.toLowerCase();if(seen.has(n)||(!gap&&p.price>subtotal*.3))return false;
       if(/camurça|nobuck/.test(n)&&!suede)return false;
       if(/crep protect/.test(n)?!footwear:!(footwear||clothing))return false;
       seen.add(n);return true;
-    }).sort((a,b)=>gap?Math.abs(a.price-gap)-Math.abs(b.price-gap):0).slice(0,7);
-    if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=gap?'Junta um destes artigos e chega lá':'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
+        });
+    const completes=matches.filter(p=>p.price>=gap);
+    const chosen=(gap && completes.length?completes:matches).sort((a,b)=>gap?Math.abs(a.price-gap)-Math.abs(b.price-gap):0).slice(0,7);
+    if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=gap?(completes.length?'Junta um destes artigos e chega lá':'Artigos para te aproximares do mínimo'):'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
   }
   render();
   const footer=document.querySelector('#wrapper-shoppingbag-shop-footer');
