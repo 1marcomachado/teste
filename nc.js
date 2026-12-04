@@ -36,10 +36,7 @@
       #natal-cart-extras button,#natal-cart-extras select{font:inherit;min-height:36px;padding:5px 8px;cursor:pointer}
       #natal-cart-extras article button{background:#1f1f1f;color:#fff;border:0;margin-top:auto}
       #natal-cart-extras button:disabled{opacity:.55}
-      .rdc-shop-prd-pricing .nc-bf-price,.rdc-shop-prd-pricing .nc-bf-note{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 16px;border-radius:5px;font:700 14px/26px Arial,sans-serif;white-space:nowrap;vertical-align:middle}
-      .rdc-shop-prd-pricing .nc-bf-price{background:#8dfe4a;color:#111;font-weight:800;margin:0}
-      .rdc-shop-prd-pricing .nc-bf-note{background:#1f1f1f;color:white;margin-left:-10px;position:relative}
-      @media(max-width:767px){#natal-cart-extras [data-cards]{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}#natal-cart-extras article button{min-height:40px}.rdc-shop-prd-pricing .nc-bf-price,.rdc-shop-prd-pricing .nc-bf-note{min-height:22px;padding:0 10px;font-size:12px;line-height:22px}.rdc-shop-prd-pricing .nc-bf-note{margin-left:-6px}}
+      @media(max-width:767px){#natal-cart-extras [data-cards]{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}#natal-cart-extras article button{min-height:40px}}
 
       #natal-cart-extras [data-postal-block]{border:1px solid #ddd;border-radius:4px;padding:18px 20px;margin:16px 0 24px}
       #natal-cart-extras summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
@@ -162,17 +159,6 @@
     wrapper.append(panel,section.querySelector('[data-suggest]'));
   }
   const rows=list?[...list.querySelectorAll('[id^="rdc-prd-dkt-"]')]:[];
-  for(const row of list?.querySelectorAll('.rdc-shop-prd') || []){
-    const price=row.querySelector('.rdc-shop-prd-price-current');
-    if(!price || !price.closest('.rdc-shop-prd-pricing'))continue;
-    const note=document.createElement('span');
-    const promo=row.querySelector('.rdc-shop-prd-price-old,.rdc-shop-prd-price-before,del,s');
-    const name=row.querySelector('.rdc-shop-prd-title')?.textContent || '';
-    note.className='nc-bf-note';
-    note.textContent=promo?'Em promoção':/postal de natal/i.test(name)?'Postal de Natal':/cartão presente/i.test(name)?'Cartão presente':'Sem desconto';
-    price.classList.add('nc-bf-price');
-    price.after(note);
-  }
   const names=rows.map(r=>r.querySelector('.rdc-shop-prd-title')?.textContent.toLowerCase() || '');
   const money=n=>(n/100).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
   const cents=e=>Math.round(Number((e?.textContent || '0').replace(/[^\d,]/g,'').replace(',','.'))*100);
