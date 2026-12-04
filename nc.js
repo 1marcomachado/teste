@@ -36,6 +36,8 @@
       const data=await response.json();
       const cart=data.response?.cart;
       if (!response.ok || !cart || !JSON.stringify(cart.items || []).match(new RegExp('(?:^|[^0-9])'+Number(id)+'(?:[^0-9]|$)'))) throw Error();
+      const activeCode=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)[A-Z0-9-]+/i)?.[0];
+      if(activeCode)sessionStorage.setItem('nc-revalidate',JSON.stringify({code:activeCode,until:Date.now()+20000}));
       location.reload();
     } catch { status.textContent='Confirma os artigos do carrinho antes de tentares novamente.';busy=false;button.disabled=false; }
   }
@@ -64,7 +66,10 @@
     if(applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(voucher){
       const p=document.createElement('p');p.textContent=gap?'Estás quase! Faltam '+money(gap)+' em artigos elegíveis para usares o teu vale de 5 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.';
       panel.append(p);
-      if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b)}
+      if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
+        let pending;try{pending=JSON.parse(sessionStorage.getItem('nc-revalidate'))}catch{}
+        if(pending){sessionStorage.removeItem('nc-revalidate');if(pending.until>Date.now()&&pending.code.toUpperCase()===voucher.dataset.code.toUpperCase())queueMicrotask(()=>b.click())}
+      }
     }
     const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
     const seen=new Set(names);
