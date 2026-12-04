@@ -1,0 +1,73 @@
+(() => {
+  const url = new URL(location.href);
+  if (location.origin !== 'https://www.bzronline.com' || url.pathname !== '/checkout/v1/' || url.searchParams.get('id') !== '1' || url.searchParams.get('natal-demo') !== '1') return;
+  const list = document.querySelector('.wrapper-shoppingbag-product-list');
+  if (!list || document.querySelector('#natal-cart-extras')) return;
+  const {cards,products} = {"cards": [{"name": "Postal de Natal Gato", "id": 399013, "image": "https://1565619539.rsc.cdn77.org/temp/1764859512_a625059e9b48d7b17aef6fff0a0d49d7.jpg"}, {"name": "Postal de Natal Hold My Wine", "id": 399015, "image": "https://1565619539.rsc.cdn77.org/temp/1764859462_e514dd138247195efb8ac9d8cc450a35.jpg"}, {"name": "Postal de Natal Aviso", "id": 399011, "image": "https://1565619539.rsc.cdn77.org/temp/1764859650_10447c2c15d7cbda8efea2cec3394fc2.jpg"}, {"name": "Postal de Natal Cão", "id": 399012, "image": "https://1565619539.rsc.cdn77.org/temp/1764859327_66e99a2c76328a7e52ad1bedea2bff79.jpg"}, {"name": "Postal de Natal Pai Natal", "id": 399009, "image": "https://1565619539.rsc.cdn77.org/temp/1764859229_3a2a4949274425f25c1cd167bbee1f2f.jpg"}, {"name": "Postal de Natal O Postal", "id": 399014, "image": "https://1565619539.rsc.cdn77.org/temp/1764859583_6b93822f6a186c7fcccb458b63d6ae57.jpg"}], "products": [{"name": "Spray Crep Protect 200 ML: Protetor Impermeável Para Chuva e Manchas", "price": 1500, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/3809930000_1.jpg?1705926584", "sizes": {"Único": 1395}}, {"name": "Borracha Crep Protect Para Camurça e Nobuck: Proteção Contra Marcas de Uso", "price": 1000, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/4016109000_1.jpg?1705073133", "sizes": {"Único": 1427}}, {"name": "Formas Crep Protect Guards 2.0 Antirrugas e Vincos", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP20_1.jpg?1747047327", "sizes": {"35-40": 384336, "41-48": 384337}}, {"name": "Spray Crep Protect Revitalizante Para Camurça e Nobuck", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP2789_1.jpg?1768992015", "sizes": {"Único": 401661}}, {"name": "Cordões de Corda Crep Protect Rope Brancos", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP2833_1.jpg?1793382596", "sizes": {"Único": 415478}}, {"name": "Pack de Limpeza Crep Protect Foam Mini Para Remoção da Sujidade", "price": 1199, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP3274_1.jpg?1774884602", "sizes": {"Único": 407325}}, {"name": "Spray Crep Protect 200 ML: Protetor Impermeável Para Chuva e Manchas", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP3434_1.jpg?1795524364", "sizes": {"Único": 416561}}, {"name": "T-shirt Adidas Trefoil Essentials Branca", "price": 2799, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/IZ2098_1.jpg?1718705974", "sizes": {"L": 355611, "M": 355612, "S": 355613, "XL": 355614}}, {"name": "Boné Adidas Adicolor Classic Curved Foam Trucker Bege", "price": 2299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KH0165_1.jpg?1775551949", "sizes": {"S/M": 407631}}, {"name": "T-shirt Adidas Trefoil Essentials Caqui", "price": 2499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KS7389_1.jpg?1789646537", "sizes": {"L": 413809, "M": 413810, "S": 413811, "XL": 413812}}, {"name": "Meias Adidas Trefoil", "price": 1299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/S20273_1.jpg?1737393245", "sizes": {"31-34": 165766}}, {"name": "Meias Adidas Trefoil", "price": 1299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/S20274_1.jpg?1737373943", "sizes": {"31-34": 325994, "35-38": 165770}}]};
+  const section = document.createElement('section');
+  section.id='natal-cart-extras';
+  section.className='container';
+  section.innerHTML='<style>#natal-cart-extras{margin-block:18px}#natal-cart-extras h2,#natal-cart-extras summary{font:inherit;font-weight:bold;margin:8px 0}#natal-cart-extras summary{cursor:pointer}#natal-cart-extras .rail{display:flex;gap:14px;overflow-x:auto;padding:8px 0 16px}#natal-cart-extras article{flex:0 0 148px;display:grid;align-content:start;gap:5px}#natal-cart-extras article img{width:100%;height:146px;object-fit:contain}#natal-cart-extras button,#natal-cart-extras select{font:inherit;padding:5px 8px;cursor:pointer}#natal-cart-extras details{border-block:1px solid #ddd;padding:12px 0}</style><div data-vale></div><div data-suggest></div><details><summary>Junta um postal de Natal à prenda · 2 €</summary><div class="rail" data-cards></div></details><p role="status" aria-live="polite"></p>';
+  list.after(section);
+  const rows=[...list.querySelectorAll('[id^="rdc-prd-dkt-"]')];
+  const names=rows.map(r=>r.querySelector('.rdc-shop-prd-title')?.textContent.toLowerCase() || '');
+  const money=n=>(n/100).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+  const cents=e=>Math.round(Number((e?.textContent || '0').replace(/[^\d,]/g,'').replace(',','.'))*100);
+  const subtotal=cents(document.querySelector('#rdc-shop-order-resume-desktop tr:first-child .rdc-shop-prd-price-current'));
+  const footwear=names.some(n=>/sapatilh|sapato|bota|gazelle|sneaker/.test(n));
+  const suede=names.some(n=>/camurça|nobuck|gazelle/.test(n));
+  const clothing=names.some(n=>/t-shirt|casaco|sweat|calças|camisola/.test(n));
+  let busy=false;
+  async function add(id,source,button){
+    if (!id || busy) return;
+    busy=true;button.disabled=true;
+    const status=section.querySelector('[role=status]');
+    status.textContent='A adicionar ao teu carrinho…';
+    try {
+      const response=await fetch('/api/api.php/addToBasket/'+source+'/0/'+Number(id)+'/1/1',{credentials:'same-origin',cache:'no-store'});
+      const data=await response.json();
+      const cart=data.response?.cart;
+      if (!response.ok || !cart || !JSON.stringify(cart.items || []).match(new RegExp('(?:^|[^0-9])'+Number(id)+'(?:[^0-9]|$)'))) throw Error();
+      location.reload();
+    } catch { status.textContent='Confirma os artigos do carrinho antes de tentares novamente.';busy=false;button.disabled=false; }
+  }
+  function card(p,postal=false){
+    const box=document.createElement('article'),img=document.createElement('img'),label=document.createElement('strong'),price=document.createElement('span'),button=document.createElement('button');
+    img.src=p.image;img.alt='';img.loading='lazy';label.textContent=p.name;price.textContent=money(postal?200:p.price);
+    box.append(img,label,price);let select;
+    if(!postal && Object.keys(p.sizes).some(s=>!/^único$/i.test(s))){
+      select=document.createElement('select');select.setAttribute('aria-label','Tamanho de '+p.name);
+      select.add(new Option('Escolher tamanho',''));Object.entries(p.sizes).forEach(([s,v])=>select.add(new Option(s,v)));box.append(select);
+    }
+    const inCart=postal && rows.some(r=>r.id.endsWith('-'+p.id));
+    button.type='button';button.textContent=inCart?'No carrinho':'Adicionar';button.disabled=inCart||!!select;
+    if(select)select.onchange=()=>button.disabled=!select.value;
+    button.addEventListener('click',()=>add(postal?p.id:select?select.value:Object.values(p.sizes)[0],postal?3482:5,button));box.append(button);return box;
+  }
+  cards.forEach(p=>section.querySelector('[data-cards]').append(card(p,true)));
+  const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>/^(NATAL5-|NT-V5-)/i.test(e.dataset.code));
+  function render(){
+    const voucher=coupon();
+    const eligibleRows=rows.filter(r=>!r.querySelector('.rdc-shop-prd-price-old,.rdc-shop-prd-price-before,del,s')&&!/postal de natal|cartão presente/i.test(r.textContent));
+    const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current'))*Number(r.querySelector('.qtd')?.value||1),0));
+    const gap=voucher?Math.max(0,6000-eligible):0;
+    const panel=section.querySelector('[data-vale]');panel.replaceChildren();
+    if(voucher){
+      const p=document.createElement('p');p.textContent=gap?'Estás quase! Faltam '+money(gap)+' em artigos elegíveis para usares o teu vale de 5 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.';
+      panel.append(p);
+      if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.onclick=()=>{voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b)}
+    }
+    const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
+    const seen=new Set(names);
+    const chosen=products.filter(p=>{
+      const n=p.name.toLowerCase();if(seen.has(n)||(!gap&&p.price>subtotal*.3))return false;
+      if(/camurça|nobuck/.test(n)&&!suede)return false;
+      if(/crep protect/.test(n)?!footwear:!(footwear||clothing))return false;
+      seen.add(n);return true;
+    }).sort((a,b)=>gap?Math.abs(a.price-gap)-Math.abs(b.price-gap):0).slice(0,7);
+    if(chosen.length){const title=document.createElement('h2'),rail=document.createElement('div');title.textContent=gap?'Junta um destes artigos e chega lá':'Combina com o que tens no carrinho';rail.className='rail';chosen.forEach(p=>rail.append(card(p)));suggestions.append(title,rail)}
+  }
+  render();
+  const footer=document.querySelector('#wrapper-shoppingbag-shop-footer');
+  if(footer){let current=coupon();new MutationObserver(()=>{const next=coupon();if(next!==current){current=next;render()}}).observe(footer,{childList:true,subtree:true})}
+})();
