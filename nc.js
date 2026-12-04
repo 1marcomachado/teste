@@ -62,7 +62,7 @@
   function render(){
     const voucher=coupon();
     const eligibleRows=rows.filter(r=>!r.querySelector('.rdc-shop-prd-price-old,.rdc-shop-prd-price-before,del,s')&&!/postal de natal|cartão presente/i.test(r.textContent));
-    const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current'))*Number(r.querySelector('.qtd')?.value||1),0));
+    const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current')),0));
     const gap=Math.max(0,6000-eligible);
     const panel=section.querySelector('[data-vale]');panel.replaceChildren();
     const applied=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)/i);
