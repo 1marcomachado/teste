@@ -2,12 +2,18 @@
   const url = new URL(location.href);
   if (url.pathname === '/checkout/v1/' && url.searchParams.get('id') === '1' && Number(sessionStorage.nc)>Date.now() && !url.searchParams.has('natal-demo')) {
     url.searchParams.set('natal-demo','1');
+    if (sessionStorage.getItem('nc-return-view') === 'rita') url.searchParams.set('natal-vista','rita');
     history.replaceState(null,'',url);
   }
   sessionStorage.removeItem('nc');
+  sessionStorage.removeItem('nc-return-view');
   if (location.origin !== 'https://www.bzronline.com' || url.pathname !== '/checkout/v1/' || url.searchParams.get('id') !== '1' || url.searchParams.get('natal-demo') !== '1') return;
   // Redicom redirects cart actions back to the clean summary URL.
-  const resume=()=>{sessionStorage.nc=String(Date.now()+20000)};
+  const ritaView = url.searchParams.get('preview') === 'rita' || url.searchParams.get('natal-vista') === 'rita';
+  const resume=()=>{
+    sessionStorage.nc=String(Date.now()+20000);
+    if (ritaView) sessionStorage.setItem('nc-return-view','rita');
+  };
   document.addEventListener('click',e=>{if(e.target.closest('a[href*="actions_cart.php"],.frmVouchers button,.desconto-card,.rdc-shop-counter-button'))resume()},true);
   const list = document.querySelector('.wrapper-shoppingbag-product-list');
   const anchor=list || document.querySelector('#main .wrapper-header');
@@ -16,7 +22,7 @@
   const section = document.createElement('section');
   section.id='natal-cart-extras';
   section.className='container';
-  section.classList.toggle('rita-postais', url.searchParams.get('preview') === 'rita');
+  section.classList.toggle('rita-postais', ritaView);
   section.innerHTML=`
     <style>
       #natal-cart-extras{margin-block:18px 26px;color:#1f1f1f}
