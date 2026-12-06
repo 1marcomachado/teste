@@ -351,7 +351,7 @@ function nativeResultHref(A){
   const groups=nativeFilterValues(A,sizeBrandFacets);
   const raw=Object.entries(groups).filter(([,v])=>v.length).map(([k,v])=>k+'||'+v.join('\\')).join('|||');
   const u=new URL('/pt/guia-de-presentes/prendas-para-ti_3547.html',location.origin);u.searchParams.set('ft',btoa(raw));
-  return u.pathname+u.search+((A.tam==='nao'||A.tipo==='surpresa'||A.perfil?.includes('tudo')||A.perfil?.includes('casa')||Array.isArray(A.perfil)&&A.perfil.length>1)?'#guia='+encodeURIComponent(JSON.stringify(A)):'');}
+  return u.pathname+u.search+'#guia='+encodeURIComponent(JSON.stringify(A));}
 function openNativeListing(A,replace=false){try{const href=nativeResultHref(A);replace?location.replace(href):location.assign(href);
  }catch(e){content.innerHTML=`<section class="nt-quiz"><h1>Vamos confirmar as tuas escolhas</h1><p role="alert">${esc(e.message)}</p><a class="nt-button" href="${guidePath}">Voltar ao guia</a><button type="button" class="nt-button">Tentar novamente</button></section>`;content.querySelector('button').onclick=()=>openNativeListing(A,replace);}
 }
@@ -390,6 +390,12 @@ function guideSelection(grid,ft,probe,onlyPools=false){
  if(chosen.length){
    grid.style.setProperty('display','block','important');
    grid.closest('.container-list')?.querySelector('#container-results[data-empty-text]')?.style.setProperty('display','none','important');
+   const note=content.querySelector('.nt-result-note');
+   if(note && profiles.includes('sneaker') && !['acess','vestir'].includes(A.tipo)){
+     const rules=window.NatalRecommendation.GQ_REGRAS.perfis;
+     const direct=chosen.filter(x=>profiles.some(p=>rules[p]?.categorias.includes(x.categoria)));
+     if(direct.length<chosen.length){note.hidden=false;note.textContent=direct.length?'Incluímos também prendas parecidas':'Não há prendas exatamente assim · vê estas parecidas';}
+   }
    const nodes=chosen.map(x=>{const column=x.card.parentElement.cloneNode(false);const copy=x.card.cloneNode(true);copy.querySelectorAll('script').forEach(e=>e.remove());column.append(copy);return column;});grid.replaceChildren(...nodes);const guard=new MutationObserver(()=>{if(location.search!==startSearch){guard.disconnect();return;}for(const el of [...grid.children])if(!nodes.includes(el))el.remove();});const startSearch=location.search;guard.observe(grid,{childList:true});}else{status.textContent=results.some(r=>r.status==='rejected')?'Não foi possível carregar as prendas. ':'Não encontrámos prendas com estas escolhas. ';const back=document.createElement('a');back.href=guidePath;back.textContent='Voltar ao guia';status.append(back);}});
 }
 function guideEmptyState(grid,ft){
@@ -408,6 +414,26 @@ function guideEmptyState(grid,ft){
   panel.replaceChildren(title,note,edit);list.classList.add('nt-empty-guide');
   const style=document.createElement('style');style.textContent='.wrapper-page:has(.nt-empty-guide .no-results) .container-filters2{display:none}.nt-empty-guide #container-results{max-width:1200px;margin:12px auto;padding:0 12px}.nt-empty-guide .no-results{margin:0}.nt-empty-guide .no-results>div{padding:0}.nt-empty-guide .no-results .sp-small{display:none}.nt-empty-guide .no-results .paragraph{margin:0;padding:20px 0;display:grid;gap:8px}.nt-empty-guide .paragraph strong{font-size:clamp(20px,3vw,30px);line-height:1.15}.nt-empty-guide .paragraph a{width:fit-content;font-weight:bold;text-decoration:underline;padding:8px 0}.nt-empty-guide .nt-quiz-gift{margin-top:0}';box.append(style);
 }
+function guideResultHeader(grid,ft){
+ let a;
+ try{
+   a=location.hash.startsWith('#guia=')?JSON.parse(decodeURIComponent(location.hash.slice(6))):JSON.parse(sessionStorage.getItem('bzr-guide-main-v1')).gqA;
+   if(!Object.hasOwn(fields.quem.values,a.quem)||!Object.hasOwn(fields.preco.values,a.preco)||new URL(nativeResultHref(a),location.origin).searchParams.get('ft')!==ft)return;
+ }catch{return;}
+ const who={pai:'o teu pai',mae:'a tua mãe',namorado:'o teu namorado',namorada:'a tua namorada',amigo:'essa pessoa',adolescente:'o adolescente',crianca:'a criança',avos:'os teus avós',secreto:'o teu amigo secreto'};
+ const steps=a.passos;
+ const progress=Number.isInteger(steps)&&steps>=3&&steps<=6?'Concluído · '+steps+' de '+steps+' respondidas':'Guia concluído';
+ const head=document.createElement('header');
+ head.className='nt-result-summary';
+ head.innerHTML='<small></small><strong class="nt-result-note" hidden></strong><h1></h1>';
+ head.querySelector('small').textContent=progress;
+ head.querySelector('h1').textContent='Prendas para '+who[a.quem]+' · '+fields.preco.values[a.preco];
+ const restart=document.createElement('a');restart.href=guidePath+'?recomecar=1';restart.textContent='Começar de novo';restart.className='nt-result-restart';
+ head.append(restart);content.prepend(head);
+ const bottom=grid.closest('.container-list')?.querySelector('.bottom-list')||grid;
+ const footer=document.createElement('div');footer.className='nt-result-footer';footer.append(restart.cloneNode(true));bottom.after(footer);
+ const original=[...document.querySelectorAll('h1')].find(el=>el!==head.querySelector('h1')&&el.textContent.trim().toLocaleLowerCase('pt')==='prendas para ti');if(original)original.style.display='none';
+}
 function nativeBanner(){
  const current=new URL(location.href),ft=current.searchParams.get('ft');
  if(ft){try{const sep=String.fromCharCode(92);const groups=Object.fromEntries(atob(ft).split('|||').map(pair=>pair.split('||')));const legacySingle=sizeBrandFacets.find(f=>f.type==='tamanho'&&/^único$/i.test(f.name.trim()));if(legacySingle&&groups.tamanho===legacySingle.id&&!location.hash&&/3546\.html/.test(document.referrer)){const a=JSON.parse(sessionStorage.getItem('bzr-guide-main-v1')||'{}').gqA;if(a?.tam==='nao'){const expected=new URL(nativeResultHref(a),location.origin);delete groups.tamanho;const norm=f=>atob(f).split('|||').sort().join('|||');const clean=btoa(Object.entries(groups).map(([k,v])=>k+'||'+v).join('|||'));if(norm(clean)===norm(expected.searchParams.get('ft'))){location.replace(expected.href);return;}}}const profile=['moda','sneaker'].find(p=>groups.categoria===nativeProfiles[p].categories.join(sep) || groups.categoria===(p==='sneaker'?'29':['29','33','39'].join(sep)));
@@ -415,6 +441,9 @@ function nativeBanner(){
 
  const layout=document.createElement('style');
  layout.textContent=`
+ .nt-result-summary{display:grid;gap:7px;margin:0 0 16px;color:#333}
+ .nt-result-summary small{font-size:13px}.nt-result-summary h1{display:block;margin:0;font-size:clamp(22px,3vw,32px);line-height:1.15;text-transform:uppercase}
+ .nt-result-note:not([hidden]){font-size:13px;text-transform:uppercase}.nt-result-restart{display:inline-block;width:fit-content;padding:6px 0;color:#333;font-size:13px;font-weight:600;text-decoration:underline}.nt-result-footer{text-align:center;padding:16px}
  body:has(.nt-native-results) #block-id-16007:not(:has(.nt-native-results)){display:none}
  .nt26.nt-native-results .nt-content{max-width:none}
  .nt26.nt-native-results a.nt-quiz-gift{box-sizing:border-box;width:calc(100% + 6px);margin:0 -3px;display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #333;border-radius:10px;background:#fff;color:#333}
@@ -424,7 +453,7 @@ function nativeBanner(){
  .nt26.nt-native-results a.nt-quiz-gift>span:last-child>span{font-size:13px;line-height:1.4;margin:0}
  `;
  document.head.append(layout);
- const move=()=>{const grid=document.querySelector('.container-list .section-products');if(!grid)return false;grid.before(root);guideEmptyState(grid,ft);guideSelection(grid,ft);content.querySelector('p')?.remove();root.style.cssText='display:block;width:100%;margin:0;padding:0';content.style.cssText='min-height:0;padding:0;margin:0 auto 8px';return true;};queueMicrotask(()=>{if(move())return;const observer=new MutationObserver(()=>{if(move())observer.disconnect()});observer.observe(document.body,{childList:true,subtree:true});});
+ const move=()=>{const grid=document.querySelector('.container-list .section-products');if(!grid)return false;grid.before(root);guideResultHeader(grid,ft);guideEmptyState(grid,ft);guideSelection(grid,ft);content.querySelector('p')?.remove();root.style.cssText='display:block;width:100%;margin:0;padding:0';content.style.cssText='min-height:0;padding:0;margin:0 auto 8px';return true;};queueMicrotask(()=>{if(move())return;const observer=new MutationObserver(()=>{if(move())observer.disconnect()});observer.observe(document.body,{childList:true,subtree:true});});
  root.classList.add('nt-native-results');
  content.innerHTML=`<a class="nt-quiz-gift" href="${giftPath}"><span class="nt-gift-symbol" aria-hidden="true">BZR</span><span><strong>Na dúvida, o Cartão Presente nunca falha</strong><span>A pessoa escolhe o que quer. De 25 € a 200 €.</span></span></a><p><a href="${guidePath}?recomecar=1">Voltar ao guia de presentes</a></p>`;
  if(ft){try{const g=Object.fromEntries(atob(ft).split('|||').map(pair=>pair.split('||')));if(location.hash.startsWith('#guia=')&&JSON.parse(decodeURIComponent(location.hash.slice(6))).tam==='nao'){content.querySelector('.nt-quiz-gift strong').textContent='Não sabes o tamanho? Oferece o Cartão Presente';content.querySelector('.nt-quiz-gift>span:last-child>span').textContent='Quem recebe escolhe a prenda e o tamanho certo. De 25 € a 200 €.';}}catch{}}
@@ -594,7 +623,7 @@ function quiz() {
       content.querySelectorAll('[data-chip]').forEach(el=>el.onclick=()=>invoke(v.gqChips[Number(el.dataset.chip)].go,true));
       content.querySelectorAll('[data-seg]').forEach(el=>el.onclick=()=>invoke(v.gqSegs[Number(el.dataset.seg)].go,true));
       const next=content.querySelector('.nt-next'), back=content.querySelector('.nt-back');
-      if(next&&v.gqCanNext&&v.gqNextLabel==='Ver prendas'){try{const link=document.createElement('a');link.href=nativeResultHref(v.gqAnswers);link.className=next.className;link.innerHTML=next.innerHTML;link.style.cssText='color:white;text-decoration:none';next.replaceWith(link);}catch{next.onclick=()=>invoke(v.gqNext,true);}}else if(next)next.onclick=()=>invoke(v.gqNext,true);if(back)back.onclick=()=>invoke(v.gqBack,true);
+      if(next&&v.gqCanNext&&v.gqNextLabel==='Ver prendas'){try{const link=document.createElement('a');link.href=nativeResultHref({...v.gqAnswers,passos:v.gqSegs.length});link.className=next.className;link.innerHTML=next.innerHTML;link.style.cssText='color:white;text-decoration:none';next.replaceWith(link);}catch{next.onclick=()=>invoke(v.gqNext,true);}}else if(next)next.onclick=()=>invoke(v.gqNext,true);if(back)back.onclick=()=>invoke(v.gqBack,true);
       content.querySelectorAll('.nt-restart').forEach(b=>b.onclick=()=>invoke(v.gqRestart,true));
       if(v.warmSizes.length)availableGuideSizes(v.gqAnswers,v.warmSizes).catch(()=>{});
       checkSneakerChoice(v,content);showVerifiedSizes(v,content);
