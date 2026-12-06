@@ -421,15 +421,23 @@ function guideResultHeader(grid,ft){
    if(!Object.hasOwn(fields.quem.values,a.quem)||!Object.hasOwn(fields.preco.values,a.preco)||new URL(nativeResultHref(a),location.origin).searchParams.get('ft')!==ft)return;
  }catch{return;}
  const who={pai:'o teu pai',mae:'a tua mãe',namorado:'o teu namorado',namorada:'a tua namorada',amigo:'essa pessoa',adolescente:'o adolescente',crianca:'a criança',avos:'os teus avós',secreto:'o teu amigo secreto'};
- const steps=a.passos;
- const progress=Number.isInteger(steps)&&steps>=3&&steps<=6?'Concluído · '+steps+' de '+steps+' respondidas':'Guia concluído';
+ const steps=Number.isInteger(a.passos)&&a.passos>=3&&a.passos<=6?a.passos:['quem','preco','perfil','marca','tipo','tam'].filter(k=>a[k]!=null).length;
  const head=document.createElement('header');
  head.className='nt-result-summary';
- head.innerHTML='<small></small><strong class="nt-result-note" hidden></strong><h1></h1>';
- head.querySelector('small').textContent=progress;
+ head.innerHTML='<div class="nt-summary-progress"><div><strong>GUIA DE PRESENTES</strong><small></small></div><div class="nt-summary-segments" aria-hidden="true"></div></div><div class="nt-summary-row"><div><span class="nt-result-total"></span><strong class="nt-result-note" hidden></strong><h1></h1></div></div>';
+ head.querySelector('small').textContent='Concluído · '+steps+' de '+steps+' respondidas';
+ head.querySelector('.nt-summary-segments').append(...Array.from({length:steps},()=>document.createElement('i')));
  head.querySelector('h1').textContent='Prendas para '+who[a.quem]+' · '+fields.preco.values[a.preco];
  const restart=document.createElement('a');restart.href=guidePath+'?recomecar=1';restart.textContent='Começar de novo';restart.className='nt-result-restart';
- head.append(restart);content.prepend(head);
+ head.querySelector('.nt-summary-row').append(restart);content.prepend(head);
+ const total=head.querySelector('.nt-result-total');
+ const showCount=()=>{
+   const cards=grid.querySelectorAll('article.product').length;
+   const list=grid.closest('.container-list'),more=list?.querySelector('.bottom-list:not([hidden]) [rel=next]');
+   const n=more?0:cards;
+   total.textContent=n?'Encontrámos '+n+(n===1?' prenda':' prendas'):'';
+ };
+ showCount();new MutationObserver(showCount).observe(grid,{childList:true});
  const bottom=grid.closest('.container-list')?.querySelector('.bottom-list')||grid;
  const footer=document.createElement('div');footer.className='nt-result-footer';footer.append(restart.cloneNode(true));bottom.after(footer);
  const original=[...document.querySelectorAll('h1')].find(el=>el!==head.querySelector('h1')&&el.textContent.trim().toLocaleLowerCase('pt')==='prendas para ti');if(original)original.style.display='none';
@@ -441,9 +449,17 @@ function nativeBanner(){
 
  const layout=document.createElement('style');
  layout.textContent=`
- .nt-result-summary{display:grid;gap:7px;margin:0 0 16px;color:#333}
- .nt-result-summary small{font-size:13px}.nt-result-summary h1{display:block;margin:0;font-size:clamp(22px,3vw,32px);line-height:1.15;text-transform:uppercase}
- .nt-result-note:not([hidden]){font-size:13px;text-transform:uppercase}.nt-result-restart{display:inline-block;width:fit-content;padding:6px 0;color:#333;font-size:13px;font-weight:600;text-decoration:underline}.nt-result-footer{text-align:center;padding:16px}
+ .nt26 .nt-result-summary{display:grid;gap:20px;margin:0 0 18px;color:#333}
+ .nt-summary-progress>div:first-child,.nt-summary-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+ .nt-summary-progress strong,.nt-summary-progress small{font-size:12px;line-height:1.4}.nt-summary-progress strong{font-weight:700;letter-spacing:1px}.nt-summary-progress small{color:#4a4a4a}
+ .nt-summary-segments{display:flex;gap:4px;margin-top:8px}.nt-summary-segments i{flex:1;height:6px;border-radius:3px;background:#1f8a4c}
+ .nt26 .nt-summary-row{align-items:flex-start;flex-wrap:wrap}.nt-summary-row>div{flex:1 1 260px}
+ .nt26.nt-native-results .nt-result-summary h1{display:block;margin:0;font:700 32px/1.1 Oswald,'Arial Narrow',sans-serif;letter-spacing:0;text-transform:uppercase;color:#333}
+ .nt-result-note:not([hidden]),.nt-result-total:not(:empty){display:block;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:1px;text-transform:uppercase;color:#6b6b6b;margin-bottom:6px}
+ .nt-summary-row:has(.nt-result-note:not([hidden])) .nt-result-total{display:none}
+ .nt26.nt-native-results .nt-summary-row a.nt-result-restart{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;box-sizing:border-box;border:1px solid #333;background:#fff;color:#333;font:700 14px/1.1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.5px;text-transform:uppercase;text-decoration:none}
+ .nt-result-footer{text-align:center;padding:16px}.nt-result-footer .nt-result-restart{color:#333;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+ @media(max-width:700px){.nt26.nt-native-results .nt-result-summary h1{font-size:24px}}
  body:has(.nt-native-results) #block-id-16007:not(:has(.nt-native-results)){display:none}
  .nt26.nt-native-results .nt-content{max-width:none}
  .nt26.nt-native-results a.nt-quiz-gift{box-sizing:border-box;width:calc(100% + 6px);margin:0 -3px;display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #333;border-radius:10px;background:#fff;color:#333}
