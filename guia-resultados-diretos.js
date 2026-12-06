@@ -355,6 +355,11 @@ function nativeResultHref(A){
 function openNativeListing(A,replace=false){try{const href=nativeResultHref(A);replace?location.replace(href):location.assign(href);
  }catch(e){content.innerHTML=`<section class="nt-quiz"><h1>Vamos confirmar as tuas escolhas</h1><p role="alert">${esc(e.message)}</p><a class="nt-button" href="${guidePath}">Voltar ao guia</a><button type="button" class="nt-button">Tentar novamente</button></section>`;content.querySelector('button').onclick=()=>openNativeListing(A,replace);}
 }
+async function listingDocument(response){
+  const charset=response.headers.get('content-type')?.match(/charset=["']?([\w-]+)/i)?.[1] || document.characterSet;
+  const html=new TextDecoder(charset).decode(await response.arrayBuffer());
+  return new DOMParser().parseFromString(html,'text/html');
+}
 let cachedGuideIndex;
 function guideProductIndex(){
  if(cachedGuideIndex)return cachedGuideIndex;
@@ -384,7 +389,7 @@ function guideSelection(grid,ft,probe,onlyPools=false){
  if(onlyPools)return pools.map(p=>href(p.groups));
  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='A procurar as tuas prendas…';const initial=[...grid.querySelectorAll('article.product')];grid.replaceChildren(status);
  const bottom=grid.closest('.container-list')?.querySelector('.bottom-list');if(bottom)bottom.hidden=true;
- const load=async(p,next=false)=>{const u=new URL(href(p.groups));if(next){const n=p.next;if(!n)return [];u.searchParams.set('page',n);}const target=u.href;if(!next&&u.searchParams.get('ft')===ft&&initial.length){p.next=new URL(bottom?.querySelector('[rel=next]')?.href||location.href).searchParams.get('page');return initial;}const r=await fetch(target,{credentials:'omit',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();const doc=new DOMParser().parseFromString(await r.text(),'text/html');if(!doc.querySelector('.container-list'))throw Error();const nextLink=doc.querySelector('.bottom-list [rel=next]');p.next=nextLink?new URL(nextLink.getAttribute('href'),target).searchParams.get('page'):null;return [...doc.querySelectorAll('.section-products article.product')];};
+ const load=async(p,next=false)=>{const u=new URL(href(p.groups));if(next){const n=p.next;if(!n)return [];u.searchParams.set('page',n);}const target=u.href;if(!next&&u.searchParams.get('ft')===ft&&initial.length){p.next=new URL(bottom?.querySelector('[rel=next]')?.href||location.href).searchParams.get('page');return initial;}const r=await fetch(target,{credentials:'omit',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();const doc=await listingDocument(r);if(!doc.querySelector('.container-list'))throw Error();const nextLink=doc.querySelector('.bottom-list [rel=next]');p.next=nextLink?new URL(nextLink.getAttribute('href'),target).searchParams.get('page'):null;return [...doc.querySelectorAll('.section-products article.product')];};
  return Promise.allSettled(pools.map(p=>load(p))).then(async results=>{const items=new Map();const collect=results=>{for(const r of results){if(r.status!=='fulfilled')continue;for(const card of r.value){const link=card.querySelector('.image a'),id=link?.pathname.match(/_p(\d+)\.html$/)?.[1],meta=byId.get(id);if(!meta||items.has(id))continue;const preco=Number(card.querySelector('.price .current')?.textContent.trim().replace(/[^\d,]/g,'').replace(',','.')),marca=card.querySelector('.brand')?.textContent.trim()||'';if(!preco)continue;items.set(id,{...meta,publico:A.quem==='crianca'?'c':'u',id,marca,grupoMarca:/^Adidas\b/i.test(marca)?'adidas':marca==='Nike'?'nike':marca==='New Balance'?'nb':'outra',preco,stock:1,tamanhos:A.tam?{[A.tam]:1}:{},rank:groupData.rank[id]||1000+items.size,card});}}
  };collect(results);const choose=()=>window.NatalRecommendation.gqRecomendar(A,[...items.values()]).itens;let chosen=choose();if(probe&&chosen.length)return chosen.length;if(chosen.length<8&&pools.some(p=>p.next)){collect(await Promise.allSettled(pools.map(p=>load(p,true))));chosen=choose();}if(probe){if(!chosen.length&&results.some(r=>r.status==='rejected'))throw Error('Listagem indisponível');return chosen.length;}grid.dataset.guideReady='1';
  if(chosen.length){
@@ -491,7 +496,7 @@ async function hasGuideProducts(answers) {
     }
     const response = await fetch(url.pathname + url.search, {credentials:'omit',signal:AbortSignal.timeout(15000)});
     if (!response.ok) throw Error('Listagem indisponível');
-    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const doc = await listingDocument(response);
     const grid = doc.querySelector('.container-list .section-products');
     if (!grid) throw Error('Listagem indisponível');
     const cards = grid.querySelectorAll('article.product .image a[href*="_p"]');
@@ -531,7 +536,7 @@ const sizeLists = new Map();
 async function nativeSizeFacet(url) {
   const response = await fetch(url, {credentials:'omit', signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('Listagem indisponível');
-  const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const doc = await listingDocument(response);
   const grid = doc.querySelector('.container-list .section-products');
   if (!grid) throw Error('Listagem indisponível');
   const result = new Set();
@@ -613,6 +618,9 @@ async function showVerifiedSizes(view,host) {
 }
 
 function quiz() {
+    const controls=document.createElement('style');
+    controls.textContent=".nt26.nt-guide-page .nt-quiz-actions button.nt-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #333;background:#fff;color:#333;font:700 14px/1.1 Oswald,Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;text-decoration:none}";
+    document.head.append(controls);
     let state={gqI:0,gqA:{}};
     try { const saved=JSON.parse(sessionStorage.getItem('bzr-guide-main-v1')||'null');if(saved && Number.isInteger(saved.gqI)&&saved.gqI>=0&&saved.gqI<=6&&saved.gqA&&typeof saved.gqA==='object')state=saved; }catch{}
     const entry=new URL(location.href);
@@ -635,7 +643,7 @@ function quiz() {
       }
       const restartButton='<button class="nt-restart" type="button">Começar de novo</button>';
       const giftCard=`<a class="nt-quiz-gift" href="${nativeLink(giftPath)}"><span class="nt-gift-symbol" aria-hidden="true">BZR</span><span><strong>${esc(v.gqGcTitle)}</strong><span>${esc(v.gqGcText)}</span></span></a>`;
-      content.innerHTML=`<div class="nt-quiz-breadcrumb"><a href="${homePath}">Homepage</a> / Guia de presentes</div><section class="nt-quiz" data-gq-top><div class="nt-quiz-progress"><div><strong>GUIA DE PRESENTES</strong><span aria-live="polite">${esc(v.gqProgTxt)}</span></div><div class="nt-segments">${v.gqSegs.map((s,i)=>`<button style="--segment-color:${s.bg}" aria-label="${esc(s.aria)}" data-seg="${i}"></button>`).join('')}</div></div>${v.gqAsk?`<header class="nt-question"><h1 tabindex="-1">${esc(v.gqTitle)}</h1>${v.gqHelp?`<p>${esc(v.gqHelp)}</p>`:''}</header><div class="nt-options ${v.gqSmall?'nt-options-size':''}" style="--quiz-grid:${v.gqGrid}">${v.gqOpts.map((o,i)=>`<button type="button" data-option="${i}" aria-pressed="${o.sel}" style="--option-height:${o.h};--option-font:${o.fs}"><strong>${esc(o.label)}</strong>${o.sel?'<span class="nt-option-check" aria-hidden="true">✓</span>':''}</button>`).join('')}</div><div class="nt-quiz-actions">${v.gqHasBack?'<button class="nt-back" type="button">‹ Pergunta anterior</button>':'<span></span>'}<button class="nt-button nt-next" type="button" ${v.gqCanNext?'':'disabled'}>${esc(v.gqNextLabel)} <span aria-hidden="true">›</span></button></div>`:`<div class="nt-result-heading"><header class="nt-question"><p class="nt-result-count">${esc(v.gqResKicker)}</p><h1 tabindex="-1">${esc(v.gqResTitle)}</h1></header>${restartButton}</div>${v.gqShowGc?giftCard:''}${v.gqFew?'<button class="nt-size-back" type="button">Se souberes o tamanho, vê mais prendas</button>':''}<div class="nt-grid">${cards(v.gqItems)}</div><div class="nt-result-actions">${v.gqHasMore?'<button class="nt-more" type="button">Ver mais prendas</button>':''}${restartButton}</div>`}</section>`;
+      content.innerHTML=`<div class="nt-quiz-breadcrumb"><a href="${homePath}">Homepage</a> / Guia de presentes</div><section class="nt-quiz" data-gq-top><div class="nt-quiz-progress"><div><strong>GUIA DE PRESENTES</strong><span aria-live="polite">${esc(v.gqProgTxt)}</span></div><div class="nt-segments">${v.gqSegs.map((s,i)=>`<button style="--segment-color:${s.bg}" aria-label="${esc(s.aria)}" data-seg="${i}"></button>`).join('')}</div></div>${v.gqAsk?`<header class="nt-question"><h1 tabindex="-1">${esc(v.gqTitle)}</h1>${v.gqHelp?`<p>${esc(v.gqHelp)}</p>`:''}</header><div class="nt-options ${v.gqSmall?'nt-options-size':''}" style="--quiz-grid:${v.gqGrid}">${v.gqOpts.map((o,i)=>`<button type="button" data-option="${i}" aria-pressed="${o.sel}" style="--option-height:${o.h};--option-font:${o.fs}"><strong>${esc(o.label)}</strong>${o.sel?'<span class="nt-option-check" aria-hidden="true">✓</span>':''}</button>`).join('')}</div><div class="nt-quiz-actions">${v.gqHasBack?'<button class="nt-back" type="button">‹ Anterior</button>':'<span></span>'}<button class="nt-button nt-next" type="button" ${v.gqCanNext?'':'disabled'}>${esc(v.gqNextLabel)} <span aria-hidden="true">›</span></button></div>`:`<div class="nt-result-heading"><header class="nt-question"><p class="nt-result-count">${esc(v.gqResKicker)}</p><h1 tabindex="-1">${esc(v.gqResTitle)}</h1></header>${restartButton}</div>${v.gqShowGc?giftCard:''}${v.gqFew?'<button class="nt-size-back" type="button">Se souberes o tamanho, vê mais prendas</button>':''}<div class="nt-grid">${cards(v.gqItems)}</div><div class="nt-result-actions">${v.gqHasMore?'<button class="nt-more" type="button">Ver mais prendas</button>':''}${restartButton}</div>`}</section>`;
       content.querySelectorAll('[data-option]').forEach(el=>el.onclick=()=>invoke(v.gqOpts[Number(el.dataset.option)].pick,false));
       content.querySelectorAll('[data-chip]').forEach(el=>el.onclick=()=>invoke(v.gqChips[Number(el.dataset.chip)].go,true));
       content.querySelectorAll('[data-seg]').forEach(el=>el.onclick=()=>invoke(v.gqSegs[Number(el.dataset.seg)].go,true));
