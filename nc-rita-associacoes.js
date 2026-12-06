@@ -259,7 +259,17 @@
       if(p.reference)byRef.set(p.reference,p);
     }
     const related=new Set();
-    for(const ref of refs)for(const mpn of byRef.get(ref)?.sugestoes || [])related.add(mpn);
+    for(const ref of refs){
+      let suggestions=byRef.get(ref)?.sugestoes || [];
+      if(!suggestions.length && ref==='IM8906-274'){
+        // As Jordan Brooklyn de homem usam os complementos das Jordan 23 Engineered.
+        suggestions=(byRef.get('DQ8066-252')?.sugestoes || []).filter(mpn=>{
+          const item=byRef.get(mpn);
+          return item?.age_group==='adulto' && item.category!=='Roupa > Calças' && !/^calças\b/i.test(item.title?.pt || '');
+        });
+      }
+      for(const mpn of suggestions)related.add(mpn);
+    }
     for(const mpn of related){
       const p=byRef.get(mpn);
       if(!p || refs.has(p.mpn) || refs.has(p.reference))continue;
