@@ -12,7 +12,7 @@
   }
   load('1d164b7/natal-topbar-2026.js');
   if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-piloto')==='vale5'){load('d0225667dbca6e49449bd88d05ed568e261a00b1/natal-piloto-vale5.js');}
-  if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-roda')==='1'){load('a1485b2853bd9831fe5fd06fcf6dbd7c1ca5052b/natal-roda-2026.js');}
+  if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-roda')==='1'){load('ed920e86ee56439a806d033b9fb2cc03a34c9d35/natal-roda-2026.js');}
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
   if (onGuide && !document.getElementById("nt-cartao-online")) {
     const style=document.createElement("style");
