@@ -182,7 +182,7 @@
       const encoded=removal && new URL(removal.href).searchParams.get('vid');
       let activeCode='';
       try {activeCode=encoded?atob(encoded):''} catch {}
-      if(/^(NATAL5-|NT-V5-)/i.test(activeCode))sessionStorage.setItem('nc-revalidate',JSON.stringify({code:activeCode,until:Date.now()+20000}));
+      if(/^(NATAL5-|NT-V(?:5|10|25)-)/i.test(activeCode))sessionStorage.setItem('nc-revalidate',JSON.stringify({code:activeCode,until:Date.now()+20000}));
       location.reload();
     } catch { status.textContent='Confirma os artigos do carrinho antes de tentares novamente.';busy=false;button.disabled=false; }
   }
@@ -245,19 +245,47 @@
     closer.onclick=()=>showPostal(id);
     section.querySelector('[data-cards]').append(row);
   }
-  const VALE=/^(NATAL5-|NT-V5-)/i;
-  let valeGap=0,autoApplied=false;
+  // Wheel prizes. Vouchers sit in the member's wallet; gift codes are typed in the cart and become Redicom campaigns 553-559.
+  const PRIZES=[
+    {code:/^(NATAL5-|NT-V5-)/i,min:6000,name:'5 € para as tuas prendas',won:'5 € para as tuas prendas'},
+    {code:/^NT-V10-/i,min:10000,name:'10 € para as tuas prendas',won:'10 € para as tuas prendas'},
+    {code:/^NT-V25-/i,min:15000,name:'25 € para as tuas prendas',won:'25 € para as tuas prendas'},
+    {code:/^NT-CREP-/i,campaign:553,min:6000,name:'Crep Protect Foam Mini de oferta',won:'um Crep Protect Foam Mini de oferta',choose:'Junta a oferta à encomenda.'},
+    {code:/^NT-MEIAS-/i,campaign:554,min:5000,name:'3 pares de meias Pixis pretas de oferta',won:'3 pares de meias Pixis pretas de oferta',choose:'Escolhe o tamanho antes de as juntarmos à encomenda.'},
+    {code:/^NT-KIT-/i,campaign:555,min:5000,name:'cordões Pixis azuis e formas de oferta',won:'cordões Pixis azuis e formas de oferta',choose:'Escolhe os cordões e as formas antes de os juntarmos à encomenda.'},
+    {code:/^NT-CADERNO-/i,campaign:556,min:6000,name:'caderno Moleskine azul-turquesa de oferta',won:'um caderno Moleskine azul-turquesa de oferta',choose:'Junta a oferta à encomenda.'},
+    {code:/^NT-VANS-/i,campaign:557,min:18000,name:'sapatilhas Vans à tua escolha',won:'umas sapatilhas Vans à tua escolha',choose:'Escolhe o modelo e o teu número antes de as juntarmos à encomenda.'},
+    {code:/^NT-TSHIRT-/i,campaign:558,min:7000,name:'t-shirt Pixis Abel laranja de oferta',won:'uma t-shirt Pixis Abel laranja de oferta',choose:'Escolhe o tamanho antes de a juntarmos à encomenda.'},
+    {code:/^NT-POSTAL-/i,campaign:559,min:3000,name:'postal de Natal «Hold My Wine» de oferta',won:'um postal de Natal «Hold My Wine» de oferta',choose:'Junta a oferta à encomenda.'}
+  ];
+  const prizeOf=code=>code?PRIZES.find(p=>p.code.test(code)):null;
+  const euros=n=>n/100+' €';
+  const VOUCHER_APPLIED=/(?:NATAL5-|NT-V(?:5|10|25)-)/i;
+  let lastEligible=0,autoApplied=false;
   // Set before the automatic removal; read once because render() runs several times.
   const valeRemoved=Number(sessionStorage.getItem('nc-vale-retirado'))>0;
   if(valeRemoved && !document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]'))sessionStorage.removeItem('nc-vale-retirado');
-  const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>VALE.test(e.dataset.code));
-  // Block the wheel voucher typed by hand while the eligible minimum is not met.
+  const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>prizeOf(e.dataset.code));
+  const campaignPrize=()=>PRIZES.find(p=>p.campaign && document.querySelector('#wp-campaigns .rdc-campaign-'+p.campaign));
+  const typedCode=()=>{const code=sessionStorage.getItem('nc-premio');return prizeOf(code)?code:null};
+  const submitCode=code=>{
+    resume();
+    const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth),input=form?.querySelector('[name=gid]');
+    if(!input)return;
+    input.value=code;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
+    form.querySelector('button[type=submit],input[type=submit]')?.click();
+  };
+  // A wheel code typed below its minimum: Redicom refuses gift codes without a message, so keep it and show what is missing.
   document.addEventListener('submit',e=>{
     const form=e.target.closest?.('.frmVouchers');
-    if(!form || !valeGap || ![...form.querySelectorAll('input')].some(i=>VALE.test(i.value.trim())))return;
+    const code=form && [...form.querySelectorAll('input')].map(i=>i.value.trim()).find(v=>prizeOf(v));
+    const prize=prizeOf(code);
+    if(!prize || lastEligible>=prize.min)return;
     e.preventDefault();e.stopImmediatePropagation();
+    sessionStorage.setItem('nc-premio',code.toUpperCase());
+    render();
     const status=section.querySelector('[role=status]');
-    if(status)status.textContent='O vale de 5 € só fica disponível com 60 € em artigos sem desconto. Faltam '+money(valeGap)+'.';
+    if(status)status.textContent='O teu prémio da roda só fica disponível com '+euros(prize.min)+' em artigos sem desconto. Faltam '+money(prize.min-lastEligible)+'.';
   },true);
   const gazelle=names.some(n=>n.includes('gazelle indoor') && n.includes('camurça'));
   let associated=[];
@@ -300,46 +328,69 @@
     const voucher=coupon();
     const eligibleRows=rows.filter(r=>!r.querySelector('.rdc-shop-prd-price-old,.rdc-shop-prd-price-before,del,s')&&!/postal de natal|cartão presente/i.test(r.textContent));
     const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current')),0));
-    const gap=Math.max(0,6000-eligible);
     const panel=section.querySelector('[data-vale]');panel.replaceChildren();
-    const applied=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)/i);
+    const appliedVoucher=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(VOUCHER_APPLIED);
+    const gift=campaignPrize();
+    let typed=typedCode();
+    if(typed && gift && prizeOf(typed)===gift){sessionStorage.removeItem('nc-premio');typed=null}
+    const prize=(appliedVoucher && prizeOf(appliedVoucher[0])) || gift || (voucher && prizeOf(voucher.dataset.code)) || prizeOf(typed);
+    const applied=!!(appliedVoucher || gift);
+    const min=prize?.min ?? 6000;
+    const gap=Math.max(0,min-eligible);
+    lastEligible=eligible;
     // Backup for Rita's rule (postals and gift cards do not count) if a coupon lacks the catalogue 779 restriction.
-    valeGap=gap;
     const removal=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]');
-    if(applied && gap && removal && !sessionStorage.getItem('nc-vale-retirado')){
+    if(appliedVoucher && gap && removal && !sessionStorage.getItem('nc-vale-retirado')){
       sessionStorage.setItem('nc-vale-retirado',String(gap));resume();location.href=removal.href;return;
     }
     if(applied && !gap)sessionStorage.removeItem('nc-vale-retirado');
     const removed=!applied && valeRemoved;
-    document.querySelectorAll('.desconto-card[data-code]').forEach(e=>{if(VALE.test(e.dataset.code))e.style.display=gap?'none':''});
-    if(ritaView && (voucher || applied || removed)){
+    document.querySelectorAll('.desconto-card[data-code]').forEach(e=>{const p=prizeOf(e.dataset.code);if(p)e.style.display=eligible<p.min?'none':''});
+    if(ritaView && (prize || removed)){
       panel.innerHTML='<small>PRÉMIO DA RODA DA SORTE</small><p></p>';
       const description=panel.querySelector('p');
       if(gap && !applied){
         // Rita's texts (Claude design, 8 Dec).
-        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> para ganhares o teu prémio da roda da sorte: <strong>5 € para as tuas prendas</strong> (em compras a partir de 60 € em artigos sem desconto).';
+        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> para ganhares o teu prémio da roda da sorte: <strong></strong> (em compras a partir de <span></span> em artigos sem desconto).';
         description.querySelector('b').textContent=money(gap);
-      }else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Ganhaste <strong>5 € para as tuas prendas</strong>.';
+        description.querySelectorAll('strong')[1].textContent=prize?.name || '5 € para as tuas prendas';
+        description.querySelector('span').textContent=euros(min);
+      }else{
+        description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Ganhaste <strong></strong>.';
+        description.querySelectorAll('strong')[1].textContent=prize?.won || '5 € para as tuas prendas';
+        if(prize?.choose){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
+      }
       const progress=document.createElement('progress');
-      progress.max=6000;progress.value=applied?6000:Math.min(eligible,6000);
-      progress.setAttribute('aria-label','Valor elegível para o vale de 5 €');
-      progress.setAttribute('aria-valuetext',gap && !applied?money(eligible)+' de 60 €':'Mínimo de 60 € atingido');
-      if(removed){const note=document.createElement('p');note.textContent='Retirámos o vale: os postais e cartões presente não contam para os 60 €.';description.after(note)}
+      progress.max=min;progress.value=applied?min:Math.min(eligible,min);
+      progress.setAttribute('aria-label','Valor elegível para o prémio da roda da sorte');
+      progress.setAttribute('aria-valuetext',gap && !applied?money(eligible)+' de '+euros(min):'Mínimo de '+euros(min)+' atingido');
+      if(removed){const note=document.createElement('p');note.textContent='Retirámos o vale: os postais e cartões presente não contam para os '+euros(min)+'.';description.after(note)}
       panel.append(progress);
       if(gap && !applied){
         const labels=document.createElement('div');
         labels.className='vale-montantes';
-        labels.innerHTML='<span></span><span>60 €</span>';
-        labels.firstChild.textContent=money(eligible);
+        labels.innerHTML='<span></span><span></span>';
+        labels.firstChild.textContent=money(eligible);labels.lastChild.textContent=euros(min);
         panel.append(labels);
       }
     }
-    if(!ritaView && applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(!applied && (voucher || (!ritaView && gap))){
+    if(gift && !gap){
+      // Gift active: Redicom's own «Ativar» drawer lists the models and sizes.
+      if(!ritaView){const p=document.createElement('p');p.textContent='Prémio da roda · '+gift.won+'. '+(gift.choose||'');panel.append(p)}
+      const b=document.createElement('button');b.type='button';b.textContent='Escolher a oferta';
+      b.onclick=()=>document.querySelector('#wp-campaigns .rdc-campaign-'+gift.campaign+' .btnAtvCampg')?.click();
+      panel.append(b);
+    }else if(!ritaView && appliedVoucher){panel.textContent='Vale da roda de '+(prize?.name.split(' para')[0] || '5 €')+' aplicado.'} else if(!applied && typed && !gap){
+      // Gift code kept from an earlier attempt: apply it now that the minimum is met.
+      const b=document.createElement('button');b.type='button';b.textContent='Ativar a minha oferta';b.hidden=ritaView;b.onclick=()=>submitCode(typed);panel.append(b);
+      const tried=sessionStorage.getItem('nc-premio-auto');
+      if(tried!==typed){sessionStorage.setItem('nc-premio-auto',typed);autoApplied=true;queueMicrotask(()=>b.click())}else if(!autoApplied)b.hidden=false;
+    } else if(!applied && (voucher || (!ritaView && gap))){
       if(!ritaView){
-      const p=document.createElement('p');p.textContent=(removed?'Retirámos o vale: os postais e cartões presente não contam para os 60 €. ':'')+(gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos 60 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.');
+      const p=document.createElement('p');p.textContent=(removed?'Retirámos o vale: os postais e cartões presente não contam para os '+euros(min)+'. ':'')+(gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos '+euros(min)+'.':'Prémio da roda · '+(prize?.name || '5 € para as tuas prendas')+' em compras a partir de '+euros(min)+' em artigos sem desconto.');
       panel.append(p);
       }
-      if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.hidden=ritaView;b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
+      if(!gap && voucher){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu prémio da roda';b.hidden=ritaView;b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
         let pending;try{pending=JSON.parse(sessionStorage.getItem('nc-revalidate'))}catch{}
         if(pending){sessionStorage.removeItem('nc-revalidate');if(pending.until>Date.now()&&pending.code.toUpperCase()===voucher.dataset.code.toUpperCase())queueMicrotask(()=>b.click())}
         // Rita's view has no button: apply the voucher once by itself; show the button if Redicom did not keep it.
@@ -347,8 +398,8 @@
       }
     }
     const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
-    if(ritaView && (applied || (voucher && !gap)))return;
-    const suggestionGap=ritaView && (!voucher || applied)?0:gap;
+    if(ritaView && (applied || (prize && !gap)))return;
+    const suggestionGap=ritaView && (!prize || applied)?0:gap;
     const seen=new Set(names);
     const useAssociations=ritaView && associated.length>0;
     const matches=(useAssociations?associated:products).filter(p=>{
