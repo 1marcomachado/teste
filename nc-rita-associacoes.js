@@ -244,7 +244,20 @@
     closer.onclick=()=>showPostal(id);
     section.querySelector('[data-cards]').append(row);
   }
-  const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>/^(NATAL5-|NT-V5-)/i.test(e.dataset.code));
+  const VALE=/^(NATAL5-|NT-V5-)/i;
+  let valeGap=0;
+  // Set before the automatic removal; read once because render() runs several times.
+  const valeRemoved=Number(sessionStorage.getItem('nc-vale-retirado'))>0;
+  if(valeRemoved && !document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]'))sessionStorage.removeItem('nc-vale-retirado');
+  const coupon=()=>[...document.querySelectorAll('.desconto-card[data-code]')].find(e=>VALE.test(e.dataset.code));
+  // Block the wheel voucher typed by hand while the eligible minimum is not met.
+  document.addEventListener('submit',e=>{
+    const form=e.target.closest?.('.frmVouchers');
+    if(!form || !valeGap || ![...form.querySelectorAll('input')].some(i=>VALE.test(i.value.trim())))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const status=section.querySelector('[role=status]');
+    if(status)status.textContent='O vale de 5 € só fica disponível com 60 € em artigos sem desconto. Faltam '+money(valeGap)+'.';
+  },true);
   const gazelle=names.some(n=>n.includes('gazelle indoor') && n.includes('camurça'));
   let associated=[];
   async function loadAssociations(){
@@ -289,7 +302,16 @@
     const gap=Math.max(0,6000-eligible);
     const panel=section.querySelector('[data-vale]');panel.replaceChildren();
     const applied=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(/(?:NATAL5-|NT-V5-)/i);
-    if(ritaView && (voucher || applied)){
+    // Backup for Rita's rule (postals and gift cards do not count) if a coupon lacks the catalogue 779 restriction.
+    valeGap=gap;
+    const removal=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]');
+    if(applied && gap && removal && !sessionStorage.getItem('nc-vale-retirado')){
+      sessionStorage.setItem('nc-vale-retirado',String(gap));resume();location.href=removal.href;return;
+    }
+    if(applied && !gap)sessionStorage.removeItem('nc-vale-retirado');
+    const removed=!applied && valeRemoved;
+    document.querySelectorAll('.desconto-card[data-code]').forEach(e=>{if(VALE.test(e.dataset.code))e.style.display=gap?'none':''});
+    if(ritaView && (voucher || applied || removed)){
       panel.innerHTML='<small>PRÉMIO DA RODA DA SORTE</small><p></p>';
       const description=panel.querySelector('p');
       if(applied) description.textContent='Vale da roda de 5 € aplicado.';
@@ -301,6 +323,7 @@
       progress.max=6000;progress.value=applied?6000:Math.min(eligible,6000);
       progress.setAttribute('aria-label','Valor elegível para o vale de 5 €');
       progress.setAttribute('aria-valuetext',gap && !applied?money(eligible)+' de 60 €':'Mínimo de 60 € atingido');
+      if(removed){const note=document.createElement('p');note.textContent='Retirámos o vale: os postais e cartões presente não contam para os 60 €.';description.after(note)}
       panel.append(progress);
       if(gap && !applied){
         const labels=document.createElement('div');
@@ -312,7 +335,7 @@
     }
     if(!ritaView && applied){panel.textContent='Vale da roda de 5 € aplicado.'} else if(!applied && (voucher || (!ritaView && gap))){
       if(!ritaView){
-      const p=document.createElement('p');p.textContent=gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos 60 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.';
+      const p=document.createElement('p');p.textContent=(removed?'Retirámos o vale: os postais e cartões presente não contam para os 60 €. ':'')+(gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos 60 €.':'Vale da roda · 5 € em compras a partir de 60 € em artigos sem desconto.');
       panel.append(p);
       }
       if(!gap){const b=document.createElement('button');b.type='button';b.textContent='Aplicar o meu vale de 5 €';b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
