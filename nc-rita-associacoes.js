@@ -128,6 +128,30 @@
       #natal-cart-extras.rita-postais progress::-moz-progress-bar{background:#2e9e4f}
       #natal-cart-extras.rita-postais .vale-montantes{display:flex;justify-content:space-between;font-size:11px;color:#666}
       #natal-cart-extras.rita-postais [data-vale] button{justify-self:start}
+      #natal-cart-extras [data-vale] .vans-premio{display:flex;gap:16px;align-items:center}
+      #natal-cart-extras [data-vale] .vans-premio img{width:130px;height:auto;flex:none;display:block}
+      #natal-cart-extras [data-vale] .vans-premio .vans-stock-note{font-weight:700}
+      #natal-cart-extras [data-vale] .vans-picker{display:grid;gap:16px}
+      #natal-cart-extras [data-vale] .vans-picker>div{display:grid;gap:10px}
+      #natal-cart-extras [data-vale] .vans-step{font:800 13px/1.3 'Metrocity-Bold',Arial,sans-serif;color:#333}
+      #natal-cart-extras [data-vale] .vans-step span{font-weight:400;color:#6b6b6b}
+      #natal-cart-extras [data-vale] .vans-models{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+      #natal-cart-extras [data-vale] .vans-models button{justify-self:stretch;display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;min-height:0;border:1px solid #ddd;background:#fff;color:#333;min-width:0;font:12px/1.3 'Metrocity-Book',Arial,sans-serif}
+      #natal-cart-extras [data-vale] .vans-models button[aria-pressed=true]{border:2px solid #0b0b0b;padding:9px}
+      #natal-cart-extras [data-vale] .vans-models img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#f4f4f4}
+      #natal-cart-extras [data-vale] .vans-name{font:700 15px/1.2 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;color:#0b0b0b;margin-top:4px}
+      #natal-cart-extras [data-vale] .vans-ref{font-size:10.5px;color:#6b6b6b;overflow-wrap:anywhere}
+      #natal-cart-extras [data-vale] .vans-stock{font-size:10px;font-weight:700;color:#1f6e3c}
+      #natal-cart-extras [data-vale] .vans-sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+      #natal-cart-extras [data-vale] .vans-sizes button{justify-self:stretch;height:40px;min-height:40px;padding:0;border:1px solid #ddd;background:#fff;color:#333;font:700 13px/1 'Metrocity-Bold',Arial,sans-serif}
+      #natal-cart-extras [data-vale] .vans-sizes button[aria-pressed=true]{border:2px solid #0b0b0b;background:#0b0b0b;color:#fff}
+      #natal-cart-extras [data-vale] .vans-sizes button:disabled{opacity:1;background:#f4f4f4;color:#b5b5b5;text-decoration:line-through;cursor:not-allowed}
+      #natal-cart-extras [data-vale] .vans-picker small{font:11px/1.4 'Metrocity-Book',Arial,sans-serif;letter-spacing:0;color:#6b6b6b}
+      #natal-cart-extras [data-vale] .vans-add{justify-self:stretch;height:48px;border:0;background:#0b0b0b;color:#fff;font:700 13px/1 'Metrocity-Bold',Arial,sans-serif;letter-spacing:.8px}
+      #natal-cart-extras [data-vale] .vans-add:disabled{opacity:1;background:#bdbdbd;cursor:not-allowed}
+      #natal-cart-extras [data-vale] .vans-pronto{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f6efe2;border:1px dashed #c9a34e;padding:12px 14px;font-size:13px;line-height:1.45}
+      #natal-cart-extras [data-vale] .vans-pronto button{justify-self:auto;min-height:0;padding:0;border:0;background:none;font-size:12px;color:#1a5cb0;text-decoration:underline}
+      @media(max-width:767px){#natal-cart-extras [data-vale] .vans-models{grid-template-columns:repeat(2,minmax(0,1fr))}#natal-cart-extras [data-vale] .vans-premio img{width:90px}}
       #natal-cart-extras.rita-postais [data-vale]:not(:empty)+[data-suggest]:not(:empty){border-top:1px solid #ddd;margin-top:14px;padding-top:14px}
       #natal-cart-extras.rita-postais .suggest-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
       #natal-cart-extras.rita-postais .suggest-nav h2{flex:1;margin:0}
@@ -275,6 +299,80 @@
     input.value=code;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
     form.querySelector('button[type=submit],input[type=submit]')?.click();
   };
+  // Vans prize (campaign 557): Rita's model and number picker, fed by Redicom's own offer list and stock.
+  let vansModels,vansChoice={model:null,size:null};
+  async function loadVans(){
+    if(vansModels)return vansModels;
+    const response=await fetch('/checkout/v1/ajax_prod_oferta.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest'},body:'id=557'});
+    const list=await response.json();
+    const byRef=new Map();
+    for(const v of Array.isArray(list)?list:[]){
+      const ref=String(v.ref || '').split('|')[0];
+      if(!ref || !v.pid)continue;
+      if(!byRef.has(ref))byRef.set(ref,{ref,name:String(v.nome || '').replace(/^Sapatilhas\s+Vans\s+/i,''),img:new URL(v.imagem,location.origin+'/checkout/v1/').href,sizes:[]});
+      byRef.get(ref).sizes.push({label:String(v.tamanho || '').replace(/^Tamanho:\s*/i,'').replace('.',','),pid:String(v.pid),size:String(v.tamanho || ''),color:String(v.cor || ''),stock:Number(v.stock) || 0});
+    }
+    for(const m of byRef.values())m.sizes.sort((a,b)=>parseFloat(a.label.replace(',','.'))-parseFloat(b.label.replace(',','.')));
+    return vansModels=[...byRef.values()];
+  }
+  const vansRow=models=>rows.find(r=>{const ref=(r.querySelector('.rdc-shop-prd-reference-value')?.textContent || '').trim().replace(/^#\s*/,'');return models.some(m=>ref.startsWith(m.ref+'|'))});
+  function addVans(model,size){
+    resume();
+    const form=document.createElement('form');form.method='POST';form.action='/checkout/v1/actions_ofertas.php';form.hidden=true;
+    for(const [name,value] of [['produto',size.pid],['oferta_tamanho',size.size],['oferta_cor',size.color],['oferta_id','557']]){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input)}
+    document.body.append(form);form.submit();
+  }
+  function vansPicker(box){
+    loadVans().then(models=>{
+      box.replaceChildren();
+      if(!models.length)return;
+      const added=vansRow(models);
+      if(added){
+        const ref=(added.querySelector('.rdc-shop-prd-reference-value')?.textContent || '').trim().replace(/^#\s*/,'');
+        const model=models.find(m=>ref.startsWith(m.ref+'|')),number=String(parseFloat(ref.split('|')[1])).replace('.',',');
+        const done=document.createElement('div');done.className='vans-pronto';
+        done.innerHTML='<span><strong>Pronto!</strong> <span></span></span><button type="button">Alterar escolha</button>';
+        done.querySelector('span span').textContent='As tuas Vans '+model.name+' ('+model.ref+'), número '+number+', já estão na encomenda, a 0,00 €.';
+        done.querySelector('button').onclick=()=>{const remove=[...added.querySelectorAll('a[href*="actions_cart.php"]')].find(a=>/remover/i.test(a.textContent));if(remove){resume();location.href=remove.href}};
+        box.append(done);return;
+      }
+      const model=models[vansChoice.model],size=model?.sizes.find(z=>z.pid===vansChoice.size);
+      const step1=document.createElement('div'),title1=document.createElement('strong'),grid=document.createElement('div');
+      title1.className='vans-step';title1.textContent='1. Escolhe o modelo';grid.className='vans-models';
+      models.forEach((m,i)=>{
+        const b=document.createElement('button'),img=document.createElement('img'),name=document.createElement('span'),ref=document.createElement('span'),price=document.createElement('span'),stock=document.createElement('span');
+        b.type='button';b.setAttribute('aria-pressed',String(vansChoice.model===i));
+        img.src=m.img;img.alt='Vans '+m.name+' '+m.ref;img.loading='lazy';
+        name.className='vans-name';name.textContent='Vans '+m.name;
+        ref.className='vans-ref';ref.textContent='Ref. '+m.ref;
+        price.innerHTML='<strong>0,00 €</strong> · oferta';
+        const free=m.sizes.filter(z=>z.stock>0).length;
+        stock.className='vans-stock';stock.textContent=free===1?'1 número disponível':free+' números disponíveis';
+        b.append(img,name,ref,price,stock);
+        b.onclick=()=>{if(vansChoice.model!==i){vansChoice={model:i,size:null}}vansPicker(box)};
+        grid.append(b);
+      });
+      step1.append(title1,grid);box.append(step1);
+      if(model){
+        const step2=document.createElement('div'),title2=document.createElement('strong'),sizes=document.createElement('div'),note=document.createElement('small');
+        title2.className='vans-step';title2.innerHTML='2. Escolhe o teu número <span>(EUR)</span>';sizes.className='vans-sizes';
+        for(const z of model.sizes){
+          const b=document.createElement('button');b.type='button';b.textContent=z.label;b.disabled=z.stock<=0;
+          b.setAttribute('aria-pressed',String(vansChoice.size===z.pid));b.setAttribute('aria-label',z.stock>0?'Número '+z.label:z.label+' esgotado');
+          b.onclick=()=>{vansChoice.size=z.pid;vansPicker(box)};
+          sizes.append(b);
+        }
+        note.textContent='Os números riscados estão esgotados neste modelo. Se não houver o teu número em nenhum modelo, recebes um vale de 25 €.';
+        step2.append(title2,sizes,note);box.append(step2);
+      }
+      const add=document.createElement('button');add.type='button';add.className='vans-add';
+      add.disabled=!size;add.textContent=size?'ADICIONAR AS MINHAS VANS · 0,00 €':(model?'ESCOLHE O TEU NÚMERO':'ESCOLHE O MODELO');
+      add.onclick=()=>{if(size){add.disabled=true;add.textContent='A JUNTAR À ENCOMENDA…';addVans(model,size)}};
+      box.append(add);
+      const banner=box.closest('[data-vale]')?.querySelector('.vans-premio img');
+      if(banner && !banner.src)banner.src=(model || models[0]).img;
+    }).catch(()=>{box.replaceChildren();const b=document.createElement('button');b.type='button';b.textContent='Escolher a oferta';b.onclick=()=>document.querySelector('#wp-campaigns .rdc-campaign-557 .btn-activate')?.click();box.append(b)});
+  }
   // A wheel code typed below its minimum: Redicom refuses gift codes without a message, so keep it and show what is missing.
   document.addEventListener('submit',e=>{
     const form=e.target.closest?.('.frmVouchers');
@@ -359,6 +457,7 @@
         description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Ganhaste <strong></strong>.';
         description.querySelectorAll('strong')[1].textContent=prize?.won || '5 € para as tuas prendas';
         if(prize?.choose){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
+        if(prize?.campaign===557){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' Limitado ao stock existente.';description.append(note)}
       }
       const progress=document.createElement('progress');
       progress.max=min;progress.value=applied?min:Math.min(eligible,min);
@@ -366,6 +465,12 @@
       progress.setAttribute('aria-valuetext',gap && !applied?money(eligible)+' de '+euros(min):'Mínimo de '+euros(min)+' atingido');
       if(removed){const note=document.createElement('p');note.textContent='Retirámos o vale: os postais e cartões presente não contam para os '+euros(min)+'.';description.after(note)}
       panel.append(progress);
+      if(gift?.campaign===557 && !gap){
+        // Rita's layout: bar first, then prize picture and text, then the picker.
+        const row=document.createElement('div'),img=document.createElement('img');
+        row.className='vans-premio';img.alt='Vans à tua escolha';
+        progress.after(row);row.append(img,description);
+      }
       if(gap && !applied){
         const labels=document.createElement('div');
         labels.className='vale-montantes';
@@ -374,7 +479,10 @@
         panel.append(labels);
       }
     }
-    if(gift && !gap){
+    if(gift?.campaign===557 && !gap){
+      if(!ritaView){const p=document.createElement('p');p.textContent='Prémio da roda · '+gift.won+'. '+gift.choose;panel.append(p)}
+      const box=document.createElement('div');box.className='vans-picker';panel.append(box);vansPicker(box);
+    }else if(gift && !gap){
       // Gift active: Redicom's own «Ativar» drawer lists the models and sizes.
       if(!ritaView){const p=document.createElement('p');p.textContent='Prémio da roda · '+gift.won+'. '+(gift.choose||'');panel.append(p)}
       const b=document.createElement('button');b.type='button';b.textContent='Escolher a oferta';
