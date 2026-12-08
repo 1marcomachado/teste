@@ -19,29 +19,52 @@
   // Empty cart: no postals, voucher panel or suggestions.
   const anchor=list?.querySelector('[id^="rdc-prd-dkt-"]') && list;
   if (!anchor || document.querySelector('#natal-cart-extras')) return;
-  // Rita's phase line under «Confirma os produtos…», in place of Redicom's free-shipping bar.
-  // Phases: 1-10, 11-20 and 21-24 December. ?natal-fase=1|2|3 previews one.
+  // Rita's phase line under «Confirma os produtos…», in place of Redicom's free-shipping bar,
+  // rotating with the gift card. Phases: 1-10, 11-20 and 21-24 December. ?natal-fase=1|2|3 previews one.
   if(ritaView && !document.querySelector('#natal-fase')){
     const forced=Number(url.searchParams.get('natal-fase')),now=new Date(),day=now.getMonth()===11?now.getDate():0;
     const phase=forced>=1 && forced<=3?forced:day>=1 && day<=10?1:day>=11 && day<=20?2:day>=21 && day<=24?3:0;
-    const line=[null,{text:'Envios grátis a partir de 69,90 €.'},{text:'Encomenda até 20 de dezembro e recebe antes do Natal.'},{text:'Ainda vais a tempo: passa numa das nossas 9 lojas ou compra online e levanta na loja.',more:'Saber mais',href:'/pt/lojas_653.html'}][phase];
+    const giftCard={text:(phase===3?'Ou compra':'Compra')+' o Cartão Presente online: o presente certo quando não sabes o tamanho ou o gosto.',more:'Saber mais',href:'/pt/natal-2026/cartao-presente_3494.html'};
+    const lines=[[],[{text:'Envios grátis a partir de 69,90 €.'}],[{text:'Encomenda até 20 de dezembro e recebe antes do Natal.'}],[{text:'Ainda vais a tempo: passa numa das nossas 9 lojas ou compra online e levanta na loja.',more:'Saber mais',href:'/pt/lojas_653.html'}]][phase];
+    if(lines.length)lines.push(giftCard);
     const header=document.querySelector('#wp-header');
-    if(line && header){
-      const box=document.createElement(line.href?'a':'div'),text=document.createElement('span');
+    if(lines.length && header){
+      const box=document.createElement('div');
       box.id='natal-fase';
-      if(line.href)box.href=line.href;
-      text.textContent=line.text;
-      if(line.more){const more=document.createElement('u');more.textContent=line.more;text.append(' ',more)}
-      box.append(text);
-      if(line.href)box.insertAdjacentHTML('beforeend','<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M22 12l-5-5M22 12l-5 5"/></svg>');
+      const slides=lines.map((line,i)=>{
+        const slide=document.createElement(line.href?'a':'div'),text=document.createElement('span');
+        if(line.href)slide.href=line.href;
+        text.textContent=line.text;
+        if(line.more){const more=document.createElement('u');more.textContent=line.more;text.append(' ',more)}
+        slide.append(text);
+        if(line.href)slide.insertAdjacentHTML('beforeend','<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M22 12l-5-5M22 12l-5 5"/></svg>');
+        if(i){slide.setAttribute('aria-hidden','true');slide.tabIndex=-1}else slide.classList.add('on');
+        box.append(slide);
+        return slide;
+      });
+      // Every 6 s, paused while the pointer or keyboard focus is on it.
+      let current=0,paused=false;
+      box.addEventListener('mouseenter',()=>paused=true);
+      box.addEventListener('mouseleave',()=>paused=false);
+      box.addEventListener('focusin',()=>paused=true);
+      box.addEventListener('focusout',()=>paused=false);
+      if(slides.length>1)setInterval(()=>{
+        if(paused || document.hidden)return;
+        slides[current].classList.remove('on');slides[current].setAttribute('aria-hidden','true');slides[current].tabIndex=-1;
+        current=(current+1)%slides.length;
+        slides[current].classList.add('on');slides[current].removeAttribute('aria-hidden');slides[current].removeAttribute('tabindex');
+      },6000);
       const style=document.createElement('style');
       style.textContent=`
         .free_shipping_notification{display:none!important}
-        #natal-fase{display:flex;align-items:center;gap:12px;margin:10px 0 0;background:#efefef;border:1px solid #e0e0e0;padding:12px 18px;color:#0b0b0b;text-decoration:none}
+        #natal-fase{display:grid;margin:10px 0 0;background:#efefef;border:1px solid #e0e0e0}
+        #natal-fase>*{grid-area:1/1;display:flex;align-items:center;gap:12px;padding:12px 18px;color:#0b0b0b;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+        #natal-fase>.on{opacity:1;visibility:visible}
         #natal-fase span{flex:1;min-width:0;font:700 13px/1.45 'Metrocity-Bold',Arial,sans-serif;color:#0b0b0b}
         #natal-fase u{text-underline-offset:3px}
         #natal-fase svg{flex:none}
-        @media(max-width:767px){#natal-fase{padding:11px 14px;margin:12px 0 0}#natal-fase span{font-size:12px}#natal-fase svg{width:22px;height:22px}}`;
+        @media(prefers-reduced-motion:reduce){#natal-fase>*{transition:none}}
+        @media(max-width:767px){#natal-fase{margin:12px 0 0}#natal-fase>*{padding:11px 14px}#natal-fase span{font-size:12px}#natal-fase svg{width:22px;height:22px}}`;
       // Right under «Confirma os produtos…» (hidden on mobile, so then under the title).
       header.append(style);(header.querySelector('.rdc-header-subtitle') || header.querySelector('.rdc-header-title') || header.lastElementChild).after(box);
     }
