@@ -281,7 +281,7 @@ const mount=document.querySelector('#bzr-gift-guide');if(!mount||mount.dataset.r
 let catalog;
 const root=document.createElement('section');root.className='nt26 nt-guide-page';
 const content=document.createElement('div');content.className='nt-content';root.append(content);mount.replaceChildren(root);
-const homePath='/pt/',giftPath='/pt/comprar/cartao-presente_1643.html';
+const homePath='/pt/',giftPath=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon'}).format(new Date())<='2026-12-20'?'/pt/unissexo/acessorios/cartao-presente-fisico-bazar-desportivo-x-bzr_p410057.html':'/pt/comprar/cartao-presente_1643.html'; // physical card (CP-ONLINE) only while it still arrives before Christmas
 const money=n=>n.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nativeLink=path=>{const u=new URL(path,location.origin);if(u.origin!==location.origin)throw Error('Invalid store URL');return u.pathname+u.search;};
