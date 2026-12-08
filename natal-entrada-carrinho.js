@@ -13,7 +13,8 @@
   load('1d164b7/natal-topbar-2026.js');
   if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-piloto')==='vale5'){load('d0225667dbca6e49449bd88d05ed568e261a00b1/natal-piloto-vale5.js');}
   // Natal wheel, public from 08/12: floating button on every PT page, opened by itself once per visitor.
-  if(location.origin==='https://www.bzronline.com' && location.pathname.startsWith('/pt/')){load('9d10976c2620929d2d173662134c5f7c5d8d0f73/natal-roda-2026.js');}
+  // Ends with the NATAL_RODA window (25/12 00:00 UTC): after that the wheel is no longer loaded, even if bar 62 still points here.
+  if(location.origin==='https://www.bzronline.com' && location.pathname.startsWith('/pt/') && Date.now()<Date.parse('2026-12-25T00:00:00Z')){load('9d10976c2620929d2d173662134c5f7c5d8d0f73/natal-roda-2026.js');}
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
   if (onGuide && !document.getElementById("nt-cartao-online")) {
     const style=document.createElement("style");
