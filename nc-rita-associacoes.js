@@ -19,6 +19,32 @@
   // Empty cart: no postals, voucher panel or suggestions.
   const anchor=list?.querySelector('[id^="rdc-prd-dkt-"]') && list;
   if (!anchor || document.querySelector('#natal-cart-extras')) return;
+  // Rita's phase line under «Confirma os produtos…», in place of Redicom's free-shipping bar.
+  // Phases: 1-10, 11-20 and 21-24 December. ?natal-fase=1|2|3 previews one.
+  if(ritaView && !document.querySelector('#natal-fase')){
+    const forced=Number(url.searchParams.get('natal-fase')),now=new Date(),day=now.getMonth()===11?now.getDate():0;
+    const phase=forced>=1 && forced<=3?forced:day>=1 && day<=10?1:day>=11 && day<=20?2:day>=21 && day<=24?3:0;
+    const line=[null,{text:'Envios grátis a partir de 69,90 €.'},{text:'Encomenda até 20 de dezembro e recebe antes do Natal.'},{text:'Ainda vais a tempo: passa numa das nossas 9 lojas ou compra online e levanta na loja.',more:'Saber mais',href:'/pt/lojas_653.html'}][phase];
+    const header=document.querySelector('#wp-header');
+    if(line && header){
+      const box=document.createElement(line.href?'a':'div'),text=document.createElement('span');
+      box.id='natal-fase';
+      if(line.href)box.href=line.href;
+      text.textContent=line.text;
+      if(line.more){const more=document.createElement('u');more.textContent=line.more;text.append(' ',more)}
+      box.append(text);
+      if(line.href)box.insertAdjacentHTML('beforeend','<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M22 12l-5-5M22 12l-5 5"/></svg>');
+      const style=document.createElement('style');
+      style.textContent=`
+        .free_shipping_notification{display:none!important}
+        #natal-fase{display:flex;align-items:center;gap:12px;margin:10px 0 30px;background:#efefef;border:1px solid #e0e0e0;padding:12px 18px;color:#0b0b0b;text-decoration:none}
+        #natal-fase span{flex:1;min-width:0;font:700 13px/1.45 'Metrocity-Bold',Arial,sans-serif;color:#0b0b0b}
+        #natal-fase u{text-underline-offset:3px}
+        #natal-fase svg{flex:none}
+        @media(max-width:767px){#natal-fase{padding:11px 14px;margin:8px 0 18px}#natal-fase span{font-size:12px}#natal-fase svg{width:22px;height:22px}}`;
+      header.append(style,box);
+    }
+  }
   const {cards,products} = {"cards": [{"name": "Postal de Natal Gato", "id": 399013, "image": "https://1565619539.rsc.cdn77.org/temp/1764859512_a625059e9b48d7b17aef6fff0a0d49d7.jpg"}, {"name": "Postal de Natal Hold My Wine", "id": 399015, "image": "https://1565619539.rsc.cdn77.org/temp/1764859462_e514dd138247195efb8ac9d8cc450a35.jpg"}, {"name": "Postal de Natal Aviso", "id": 399011, "image": "https://1565619539.rsc.cdn77.org/temp/1764859650_10447c2c15d7cbda8efea2cec3394fc2.jpg"}, {"name": "Postal de Natal Cão", "id": 399012, "image": "https://1565619539.rsc.cdn77.org/temp/1764859327_66e99a2c76328a7e52ad1bedea2bff79.jpg"}, {"name": "Postal de Natal Pai Natal", "id": 399009, "image": "https://1565619539.rsc.cdn77.org/temp/1764859229_3a2a4949274425f25c1cd167bbee1f2f.jpg"}, {"name": "Postal de Natal O Postal", "id": 399014, "image": "https://1565619539.rsc.cdn77.org/temp/1764859583_6b93822f6a186c7fcccb458b63d6ae57.jpg"}], "products": [{"name": "Spray Crep Protect 200 ML: Protetor Impermeável Para Chuva e Manchas", "price": 1500, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/3809930000_1.jpg?1705926584", "sizes": {"Único": 1395}}, {"name": "Borracha Crep Protect Para Camurça e Nobuck: Proteção Contra Marcas de Uso", "price": 1000, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/4016109000_1.jpg?1705073133", "sizes": {"Único": 1427}}, {"name": "Formas Crep Protect Guards 2.0 Antirrugas e Vincos", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP20_1.jpg?1747047327", "sizes": {"35-40": 384336, "41-48": 384337}}, {"name": "Spray Crep Protect Revitalizante Para Camurça e Nobuck", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP2789_1.jpg?1768992015", "sizes": {"Único": 401661}}, {"name": "Cordões de Corda Crep Protect Rope Brancos", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP2833_1.jpg?1793382596", "sizes": {"Único": 415478}}, {"name": "Pack de Limpeza Crep Protect Foam Mini Para Remoção da Sujidade", "price": 1199, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP3274_1.jpg?1774884602", "sizes": {"Único": 407325}}, {"name": "Spray Crep Protect 200 ML: Protetor Impermeável Para Chuva e Manchas", "price": 1499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/CP3434_1.jpg?1795524364", "sizes": {"Único": 416561}}, {"name": "T-shirt Adidas Trefoil Essentials Branca", "price": 2799, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/IZ2098_1.jpg?1718705974", "sizes": {"L": 355611, "M": 355612, "S": 355613, "XL": 355614}}, {"name": "Boné Adidas Adicolor Classic Curved Foam Trucker Bege", "price": 2299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KH0165_1.jpg?1775551949", "sizes": {"S/M": 407631}}, {"name": "T-shirt Adidas Trefoil Essentials Caqui", "price": 2499, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KS7389_1.jpg?1789646537", "sizes": {"L": 413809, "M": 413810, "S": 413811, "XL": 413812}}, {"name": "Meias Adidas Trefoil", "price": 1299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/S20273_1.jpg?1737393245", "sizes": {"31-34": 165766}}, {"name": "Meias Adidas Trefoil", "price": 1299, "image": "https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/S20274_1.jpg?1737373943", "sizes": {"31-34": 325994, "35-38": 165770}}]};
   const section = document.createElement('section');
   section.id='natal-cart-extras';
