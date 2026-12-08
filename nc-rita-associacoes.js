@@ -425,17 +425,43 @@
       if(banner)banner.src=(model || models[0]).img;
     }).catch(()=>{box.replaceChildren();const b=document.createElement('button');b.type='button';b.textContent='Escolher a oferta';b.onclick=()=>document.querySelector('#wp-campaigns .rdc-campaign-557 .btn-activate')?.click();box.append(b)});
   }
-  // A wheel code typed below its minimum: Redicom refuses gift codes without a message, so keep it and show what is missing.
+  // Wheel codes are shared per prize, so the worker confirms this client won it before Redicom sees the code.
+  // Fails open: if the worker does not answer, Redicom still allows one use per client.
+  const userId=([...document.scripts].map(s=>s.textContent.match(/'user_id':\s*'(\d{1,20})'/)).find(Boolean)||[])[1]||'';
+  async function wonByClient(code){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem('nc-roda')||'null'),body={code};
+      if(saved?.userId===userId && saved.token)body.token=saved.token;else if(userId)body.id_utilizador=userId;
+      const response=await fetch('https://bzrac.peboys.workers.dev/natal/roda/verificar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+      if(!response.ok)return true;
+      const data=await response.json();
+      if(data.token)sessionStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
+      return data.ok!==false;
+    }catch{return true}
+  }
   document.addEventListener('submit',e=>{
     const form=e.target.closest?.('.frmVouchers');
     const code=form && [...form.querySelectorAll('input')].map(i=>i.value.trim()).find(v=>prizeOf(v));
     const prize=prizeOf(code);
-    if(!prize || lastEligible>=prize.min)return;
+    if(!prize)return;
+    // A wheel code typed below its minimum: Redicom refuses gift codes without a message, so keep it and show what is missing.
+    if(lastEligible<prize.min){
+      e.preventDefault();e.stopImmediatePropagation();
+      sessionStorage.setItem('nc-premio',code.toUpperCase());
+      render();
+      const status=section.querySelector('[role=status]');
+      if(status)status.textContent='O teu prémio da roda só fica disponível com '+euros(prize.min)+' em artigos sem desconto. Faltam '+money(prize.min-lastEligible)+'.';
+      return;
+    }
+    if(form.dataset.ncVerificado===code.toUpperCase()){delete form.dataset.ncVerificado;return}
     e.preventDefault();e.stopImmediatePropagation();
-    sessionStorage.setItem('nc-premio',code.toUpperCase());
-    render();
-    const status=section.querySelector('[role=status]');
-    if(status)status.textContent='O teu prémio da roda só fica disponível com '+euros(prize.min)+' em artigos sem desconto. Faltam '+money(prize.min-lastEligible)+'.';
+    wonByClient(code).then(ok=>{
+      if(ok){form.dataset.ncVerificado=code.toUpperCase();resume();form.querySelector('button[type=submit],input[type=submit]')?.click();return}
+      if(sessionStorage.getItem('nc-premio')===code.toUpperCase())sessionStorage.removeItem('nc-premio');
+      render();
+      const status=section.querySelector('[role=status]');
+      if(status)status.textContent='Este prémio da roda pertence a outra conta. Entra com a conta BAZARclub com que giraste a roda para o usar.';
+    });
   },true);
   const gazelle=names.some(n=>n.includes('gazelle indoor') && n.includes('camurça'));
   let associated=[];
