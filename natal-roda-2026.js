@@ -72,8 +72,7 @@ window.NatalMembershipPayload=payload;
   const prizeTitles=["3 pares de meias Pixis de oferta", "5 € para as tuas prendas", "Cordões + formas Pixis de oferta", "Caderno Moleskine de oferta", "Sapatilhas Vans à tua escolha", "Crep Protect de oferta", "T-shirt Pixis Abel de oferta", "25 € para as tuas prendas", "Postal de Natal de oferta", "10 € para as tuas prendas"];
   const prizeLead=["Parabéns! Ganhaste um pack de 3 pares de meias Pixis.", "Parabéns! Ganhaste um vale de 5 €.", "Parabéns! Ganhaste cordões e formas Pixis para as tuas sapatilhas.", "Parabéns! Ganhaste um caderno Moleskine.", "Parabéns! Ganhaste umas sapatilhas Vans à tua escolha.", "Parabéns! Ganhaste um produto Crep Protect para manter as sapatilhas como novas.", "Parabéns! Ganhaste uma t-shirt Pixis Abel.", "Parabéns! Ganhaste um vale de 25 €.", "Parabéns! Ganhaste um postal de Natal Bazar Desportivo × BZR para juntar à tua prenda.", "Parabéns! Ganhaste um vale de 10 €."];
   const steps=()=>`<ol class="nw-steps" aria-label="Etapas"><li ${state.member?'':'aria-current="step"'}><b>${state.member?'✓':'1'}</b>Membro</li><li ${state.member&&state.index===null?'aria-current="step"':''}><b>${state.index===null?'2':'✓'}</b>Girar</li><li ${state.index!==null?'aria-current="step"':''}><b>3</b>Prémio</li></ol>`;
-  const form=()=>userId?`<div class="nw-ready"><h3>SÓ PARA MEMBROS BAZARclub</h3><p>A roda é exclusiva para membros do BAZARclub. Adere gratuitamente com o e-mail da tua conta e volta aqui para girar.</p><p><a class="nw-primary" href="/pt/bazarclub_3209.html">ADERIR AO BAZARclub</a></p></div>`:`<div class="nw-ready"><h3>ENTRA NA TUA CONTA</h3><p>Para girares a roda, entra na tua conta da loja. A roda é exclusiva para membros do BAZARclub.</p><p><a class="nw-primary" href="/account">ENTRAR</a></p></div>`;
-  const inviteForm=()=>`<div class="nw-tabs"><button type="button" data-mode="new" aria-pressed="${mode==='new'}">Ainda não sou membro</button><button type="button" data-mode="existing" aria-pressed="${mode==='existing'}">Já sou membro</button></div><form class="nw-form">${mode==='new'?`<label>Nome*<input name="fullname" autocomplete="name" required></label><label>E-mail*<input name="email" type="email" autocomplete="email" required></label><label>Data de Nascimento<input name="dob" type="date" autocomplete="bday"></label><fieldset><legend>Pretendes subscrever a Newsletter de: *</legend><label><input type="radio" name="gender" value="Homem" required> Homem</label><label><input type="radio" name="gender" value="Mulher" required> Mulher</label></fieldset><label>Que tipo de comunicação preferes? *<select name="preference" required><option value="">Selecionar</option><option>Moda</option><option>Desporto</option><option>Ambos</option></select></label><label class="nw-consent"><input name="consent" type="checkbox" required><span>Quero receber a newsletter BAZARclub por email e aceito a <a href="/pt/ajuda-e-condicoes/politica-de-privacidade_666.html" target="_blank" rel="noopener">Política de Privacidade</a>.*</span></label>`:`<p>Introduz o e-mail associado ao BAZARclub para continuares.</p><label>E-mail*<input name="email" type="email" placeholder="Introduz o teu e-mail" autocomplete="email" required></label>`}<p class="nw-error" role="alert"></p><button class="nw-primary">${mode==='new'?'TORNAR-ME MEMBRO':'CONFIRMAR'}</button>${mode==='new'?'<small>* Campos obrigatórios</small>':'<p>Ainda não és membro? <button type="button" class="nw-link" data-mode="new">Adere aqui.</button></p>'}</form>`;
+  const form=()=>`<div class="nw-tabs"><button type="button" data-mode="new" aria-pressed="${mode==='new'}">Ainda não sou membro</button><button type="button" data-mode="existing" aria-pressed="${mode==='existing'}">Já sou membro</button></div><form class="nw-form">${mode==='new'?`<label>Nome*<input name="fullname" autocomplete="name" required></label><label>E-mail*<input name="email" type="email" autocomplete="email" required></label><label>Data de Nascimento<input name="dob" type="date" autocomplete="bday"></label><fieldset><legend>Pretendes subscrever a Newsletter de: *</legend><label><input type="radio" name="gender" value="Homem" required> Homem</label><label><input type="radio" name="gender" value="Mulher" required> Mulher</label></fieldset><label>Que tipo de comunicação preferes? *<select name="preference" required><option value="">Selecionar</option><option>Moda</option><option>Desporto</option><option>Ambos</option></select></label><label class="nw-consent"><input name="consent" type="checkbox" required><span>Quero receber a newsletter BAZARclub por email e aceito a <a href="/pt/ajuda-e-condicoes/politica-de-privacidade_666.html" target="_blank" rel="noopener">Política de Privacidade</a>.*</span></label>`:`<p>Introduz o e-mail associado ao BAZARclub para continuares.</p><label>E-mail*<input name="email" type="email" placeholder="Introduz o teu e-mail" autocomplete="email" required></label>`}<p class="nw-error" role="alert"></p><button class="nw-primary">${mode==='new'?'TORNAR-ME MEMBRO':'CONFIRMAR'}</button>${mode==='new'?'<small>* Campos obrigatórios</small>':'<p>Ainda não és membro? <button type="button" class="nw-link" data-mode="new">Adere aqui.</button></p>'}</form>`;
   const draft={new:{},existing:{}};
   function render(){
     const won=state.index!==null;
@@ -111,12 +110,44 @@ window.NatalMembershipPayload=payload;
       else if(el.type==='radio')el.checked=el.value===draft[mode][el.name];
       else el.value=draft[mode][el.name];
     }
-    if(f)f.onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(f));try{
-      if(mode==='new')window.NatalMembershipPayload({...values,consent:!!values.consent});
-      // DEV adapter only. Never submit test identities to the production newsletter.
-      state={member:true,returning:mode==='existing',index:null,code:null};save();draft.new={};draft.existing={};render();dialog.scrollTop=0;dialog.querySelector('.nw-spin').focus({preventScroll:true});
-    }catch(error){f.querySelector('.nw-error').textContent=error.message;}};
+    if(f)f.onsubmit=async e=>{
+      e.preventDefault();if(f.dataset.busy)return;
+      const values=Object.fromEntries(new FormData(f)),error=f.querySelector('.nw-error'),button=f.querySelector('.nw-primary');
+      let params;
+      if(mode==='new'){
+        const country=document.querySelector('#country option:checked');
+        try{params=window.NatalMembershipPayload({...values,consent:!!values.consent},{country:country?.getAttribute('data-code')||country?.value,language:'pt',search:location.search});}
+        catch(err){error.textContent=err.message;return;}
+      }
+      f.dataset.busy='1';button.disabled=true;error.textContent=mode==='new'?'A enviar a tua adesão…':'A verificar a tua adesão…';
+      try{
+        if(mode==='new')await subscribe(params);
+        const check=await fetch('https://bzrac.peboys.workers.dev/membership/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(values.email||'').trim()}),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});
+        const data=check.ok?await check.json():{};
+        if(!check.ok)throw Error('check');
+        if(!data.subscribed||typeof data.token!=='string'){error.textContent=mode==='new'?'Recebemos a tua adesão. Confirma-a no email que te enviámos e volta aqui para girar a roda.':'Não encontrámos uma adesão ativa com este e-mail. Podes aderir em «Ainda não sou membro».';return;}
+        sessionStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
+        server=await call('estado');
+        if(!server.membro)throw Error('estado');
+        if(!server.rodadas&&server.premios?.length){const last=server.premios.at(-1);state={member:true,returning:true,index:last.segment,rotation:window.NatalWheel.rotation(0,last.segment),code:last.code};voucher=last.code;}
+        else state={member:true,returning:mode==='existing',index:null,rotation:state.rotation||0,code:null};
+        draft.new={};draft.existing={};render();dialog.scrollTop=0;dialog.querySelector('.nw-spin:not([disabled])')?.focus({preventScroll:true});
+      }catch(err){error.textContent=err?.message==='subscribe'?'Não foi possível concluir a adesão. Revê os dados e tenta novamente.':'Não foi possível concluir. Tenta novamente.';}
+      finally{delete f.dataset.busy;button.disabled=false;}
+    };
 
+  }
+  function subscribe(params){
+    return new Promise((resolve,reject)=>{
+      const ok=window._show_thank_you,fail=window._show_error,script=document.createElement('script');
+      const done=success=>{clearTimeout(timer);script.remove();window._show_thank_you=ok;window._show_error=fail;success?resolve():reject(Error('subscribe'));};
+      const timer=setTimeout(()=>done(false),20000);
+      window._show_thank_you=(id,...rest)=>String(id)==='4'?done(true):ok?.(id,...rest);
+      window._show_error=(id,...rest)=>String(id)==='4'?done(false):fail?.(id,...rest);
+      script.onerror=()=>done(false);script.referrerPolicy='no-referrer';
+      script.src='https://bazardesportivo.activehosted.com/proc.php?'+params;
+      document.head.append(script);
+    });
   }
   async function spin(){
     if(busy||!state.member||state.index!==null)return;
