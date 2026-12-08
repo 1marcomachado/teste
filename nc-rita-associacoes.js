@@ -130,27 +130,28 @@
       #natal-cart-extras.rita-postais [data-vale] button{justify-self:start}
       #natal-cart-extras [data-vale] .vans-premio{display:flex;gap:16px;align-items:center}
       #natal-cart-extras [data-vale] .vans-premio img{width:130px;height:auto;flex:none;display:block}
+      #natal-cart-extras.rita-postais [data-vale] p>strong{font-weight:700;color:#333}
       #natal-cart-extras [data-vale] .vans-premio .vans-stock-note{font-weight:700}
       #natal-cart-extras [data-vale] .vans-picker{display:grid;gap:16px}
       #natal-cart-extras [data-vale] .vans-picker>div{display:grid;gap:10px}
       #natal-cart-extras [data-vale] .vans-step{font:800 13px/1.3 'Metrocity-Bold',Arial,sans-serif;color:#333}
       #natal-cart-extras [data-vale] .vans-step span{font-weight:400;color:#6b6b6b}
       #natal-cart-extras [data-vale] .vans-models{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-      #natal-cart-extras [data-vale] .vans-models button{justify-self:stretch;display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;min-height:0;border:1px solid #ddd;background:#fff;color:#333;min-width:0;font:12px/1.3 'Metrocity-Book',Arial,sans-serif}
-      #natal-cart-extras [data-vale] .vans-models button[aria-pressed=true]{border:2px solid #0b0b0b;padding:9px}
+      #natal-cart-extras [data-vale] .vans-models button{justify-self:stretch;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;text-transform:none;letter-spacing:0;padding:10px;min-height:0;border:1px solid #ddd;background:#fff;color:#333;min-width:0;font:12px/1.3 'Metrocity-Book',Arial,sans-serif}
+      #natal-cart-extras [data-vale] .vans-models button[aria-pressed="true"]{border:2px solid #0b0b0b;padding:9px}
       #natal-cart-extras [data-vale] .vans-models img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#f4f4f4}
       #natal-cart-extras [data-vale] .vans-name{font:700 15px/1.2 Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;color:#0b0b0b;margin-top:4px}
       #natal-cart-extras [data-vale] .vans-ref{font-size:10.5px;color:#6b6b6b;overflow-wrap:anywhere}
       #natal-cart-extras [data-vale] .vans-stock{font-size:10px;font-weight:700;color:#1f6e3c}
       #natal-cart-extras [data-vale] .vans-sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
       #natal-cart-extras [data-vale] .vans-sizes button{justify-self:stretch;height:40px;min-height:40px;padding:0;border:1px solid #ddd;background:#fff;color:#333;font:700 13px/1 'Metrocity-Bold',Arial,sans-serif}
-      #natal-cart-extras [data-vale] .vans-sizes button[aria-pressed=true]{border:2px solid #0b0b0b;background:#0b0b0b;color:#fff}
+      #natal-cart-extras [data-vale] .vans-sizes button[aria-pressed="true"]{border:2px solid #0b0b0b;background:#0b0b0b;color:#fff}
       #natal-cart-extras [data-vale] .vans-sizes button:disabled{opacity:1;background:#f4f4f4;color:#b5b5b5;text-decoration:line-through;cursor:not-allowed}
       #natal-cart-extras [data-vale] .vans-picker small{font:11px/1.4 'Metrocity-Book',Arial,sans-serif;letter-spacing:0;color:#6b6b6b}
-      #natal-cart-extras [data-vale] .vans-add{justify-self:stretch;height:48px;border:0;background:#0b0b0b;color:#fff;font:700 13px/1 'Metrocity-Bold',Arial,sans-serif;letter-spacing:.8px}
-      #natal-cart-extras [data-vale] .vans-add:disabled{opacity:1;background:#bdbdbd;cursor:not-allowed}
+      #natal-cart-extras [data-vale] button.vans-add{justify-self:stretch;height:48px;border:0;background:#0b0b0b;color:#fff;font:700 13px/1 'Metrocity-Bold',Arial,sans-serif;letter-spacing:.8px}
+      #natal-cart-extras [data-vale] button.vans-add:disabled{opacity:1;background:#bdbdbd;cursor:not-allowed}
       #natal-cart-extras [data-vale] .vans-pronto{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f6efe2;border:1px dashed #c9a34e;padding:12px 14px;font-size:13px;line-height:1.45}
-      #natal-cart-extras [data-vale] .vans-pronto button{justify-self:auto;min-height:0;padding:0;border:0;background:none;font-size:12px;color:#1a5cb0;text-decoration:underline}
+      #natal-cart-extras [data-vale] .vans-pronto button{justify-self:auto;text-transform:none;letter-spacing:0;min-height:0;padding:0;border:0;background:none;font-size:12px;color:#1a5cb0;text-decoration:underline}
       @media(max-width:767px){#natal-cart-extras [data-vale] .vans-models{grid-template-columns:repeat(2,minmax(0,1fr))}#natal-cart-extras [data-vale] .vans-premio img{width:90px}}
       #natal-cart-extras.rita-postais [data-vale]:not(:empty)+[data-suggest]:not(:empty){border-top:1px solid #ddd;margin-top:14px;padding-top:14px}
       #natal-cart-extras.rita-postais .suggest-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
