@@ -328,9 +328,11 @@
       box.replaceChildren();
       if(!models.length)return;
       const added=vansRow(models);
+      const banner=box.closest('[data-vale]')?.querySelector('.vans-premio img');
       if(added){
         const ref=(added.querySelector('.rdc-shop-prd-reference-value')?.textContent || '').trim().replace(/^#\s*/,'');
         const model=models.find(m=>ref.startsWith(m.ref+'|')),number=String(parseFloat(ref.split('|')[1])).replace('.',',');
+        if(banner)banner.src=model.img;
         const done=document.createElement('div');done.className='vans-pronto';
         done.innerHTML='<span><strong>Pronto!</strong> <span></span></span><button type="button">Alterar escolha</button>';
         done.querySelector('span span').textContent='As tuas Vans '+model.name+' ('+model.ref+'), número '+number+', já estão na encomenda, a 0,00 €.';
@@ -370,8 +372,7 @@
       add.disabled=!size;add.textContent=size?'ADICIONAR AS MINHAS VANS · 0,00 €':(model?'ESCOLHE O TEU NÚMERO':'ESCOLHE O MODELO');
       add.onclick=()=>{if(size){add.disabled=true;add.textContent='A JUNTAR À ENCOMENDA…';addVans(model,size)}};
       box.append(add);
-      const banner=box.closest('[data-vale]')?.querySelector('.vans-premio img');
-      if(banner && !banner.src)banner.src=(model || models[0]).img;
+      if(banner)banner.src=(model || models[0]).img;
     }).catch(()=>{box.replaceChildren();const b=document.createElement('button');b.type='button';b.textContent='Escolher a oferta';b.onclick=()=>document.querySelector('#wp-campaigns .rdc-campaign-557 .btn-activate')?.click();box.append(b)});
   }
   // A wheel code typed below its minimum: Redicom refuses gift codes without a message, so keep it and show what is missing.
