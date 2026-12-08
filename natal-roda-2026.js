@@ -8,13 +8,14 @@ function bzrCheckout(){ location.assign('/checkout/v1/?id=1'); }
   const userId=([...document.scripts].map(s=>s.textContent.match(/'user_id':\s*'(\d{1,20})'/)).find(Boolean)||[])[1]||'';
   // Same session key as the cart, so the cart check reuses the member token.
   async function call(route,extra={}){
-    let saved=null;try{saved=JSON.parse(sessionStorage.getItem('nc-roda')||'null')}catch{}
+    // Kept until the token expires (25/12), so the cart recognises members who joined by e-mail in a later visit.
+    let saved=null;for(const store of [localStorage,sessionStorage]){try{saved=saved||JSON.parse(store.getItem('nc-roda')||'null')}catch{}}
     const body={...extra};
     if(userId)body.id_utilizador=userId;
-    if(saved?.userId===userId&&saved.token)body.token=saved.token;
+    if(saved?.token&&(!saved.userId||saved.userId===userId))body.token=saved.token;
     const response=await fetch(api+route,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
     const data=await response.json().catch(()=>({}));
-    if(data.token)sessionStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
+    if(data.token)localStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
     if(!response.ok&&!data.esgotado)throw Error(data.error||'pedido');
     return data;
   }
@@ -126,7 +127,7 @@ window.NatalMembershipPayload=payload;
         const data=check.ok?await check.json():{};
         if(!check.ok)throw Error('check');
         if(!data.subscribed||typeof data.token!=='string'){error.textContent=mode==='new'?'Recebemos a tua adesão. Confirma-a no email que te enviámos e volta aqui para girar a roda.':'Não encontrámos uma adesão ativa com este e-mail. Podes aderir em «Ainda não sou membro».';return;}
-        sessionStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
+        localStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
         server=await call('estado');
         if(!server.membro)throw Error('estado');
         if(!server.rodadas&&server.premios?.length){const last=server.premios.at(-1);state={member:true,returning:true,index:last.segment,rotation:window.NatalWheel.rotation(0,last.segment),code:last.code};voucher=last.code;}
