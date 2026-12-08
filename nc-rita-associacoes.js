@@ -316,10 +316,10 @@
       panel.innerHTML='<small>PRÉMIO DA RODA DA SORTE</small><p></p>';
       const description=panel.querySelector('p');
       if(gap && !applied){
-        // Rita's texts (Claude design, 4 Dec).
-        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> para ganhares o teu prémio da roda da sorte: <strong>vale de 5 €</strong> (em compras a partir de 60 €).';
+        // Rita's texts (Claude design, 8 Dec).
+        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> para ganhares o teu prémio da roda da sorte: <strong>5 € para as tuas prendas</strong> (em compras a partir de 60 € em artigos sem desconto).';
         description.querySelector('b').textContent=money(gap);
-      }else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> O teu prémio da roda da sorte já fica nesta compra.';
+      }else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Ganhaste <strong>5 € para as tuas prendas</strong>.';
       const progress=document.createElement('progress');
       progress.max=6000;progress.value=applied?6000:Math.min(eligible,6000);
       progress.setAttribute('aria-label','Valor elegível para o vale de 5 €');
