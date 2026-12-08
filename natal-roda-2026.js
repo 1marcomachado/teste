@@ -2,7 +2,9 @@ function bzrCheckout(){ location.assign('/checkout/v1/?id=1'); }
 (async()=>{
   // Natal 2026 wheel for BAZARclub members. The worker keeps the spins, draws the prize and returns its code.
   const params=new URLSearchParams(location.search);
-  if(location.origin!=='https://www.bzronline.com'||location.pathname!=='/pt/'||params.get('natal-roda')!=='1'||document.documentElement.hasAttribute('data-natal-roda')) return;
+  // Public on every PT page: a floating button, opened by itself once per visitor (?natal-roda=1 always opens it).
+  if(location.origin!=='https://www.bzronline.com'||!location.pathname.startsWith('/pt/')||document.documentElement.hasAttribute('data-natal-roda')) return;
+  const forced=params.get('natal-roda')==='1',SEEN='nc-roda-vista';
   document.documentElement.setAttribute('data-natal-roda','');
   const api='https://bzrac.peboys.workers.dev/natal/roda/';
   const userId=([...document.scripts].map(s=>s.textContent.match(/'user_id':\s*'(\d{1,20})'/)).find(Boolean)||[])[1]||'';
@@ -19,7 +21,16 @@ function bzrCheckout(){ location.assign('/checkout/v1/?id=1'); }
     if(!response.ok&&!data.esgotado)throw Error(data.error||'pedido');
     return data;
   }
-  let server=await call('estado');
+  // Asking the worker with only a shop id costs two ActiveCampaign requests, so a signed-in visitor without a member
+  // token is asked only when the wheel opens: once by itself, then on the button. Anonymous visitors and saved tokens cost none.
+  let hasToken=false;for(const store of [localStorage,sessionStorage]){try{hasToken=hasToken||!!JSON.parse(store.getItem('nc-roda')||'null')?.token}catch{}}
+  let autoOpen=forced;try{autoOpen=autoOpen||!localStorage.getItem(SEEN)}catch{}
+  let server;
+  if(userId&&!hasToken&&!autoOpen){
+    // Same window as the NATAL_RODA secret of the worker.
+    if(Date.now()<Date.parse('2026-12-08T22:00:00Z')||Date.now()>=Date.parse('2026-12-25T00:00:00Z'))return;
+    server={ativo:true,membro:false,rodadas:0,premios:[],pending:true};
+  } else server=await call('estado');
   if(!server.ativo)return;
   let segment,voucher=null;
   const plays=()=>server.rodadas>1?'Tens '+server.rodadas+' jogadas disponíveis.':'Tens 1 jogada disponível.';
@@ -191,6 +202,10 @@ window.NatalMembershipPayload=payload;
   }
   async function open(){
     if(!dialog.open)dialog.showModal();
+    if(server.pending){
+      try{server=await call('estado');state.member=!!server.membro;if(!server.rodadas&&server.premios?.length){const last=server.premios.at(-1);state.index=last.segment;state.rotation=window.NatalWheel.rotation(0,last.segment);state.code=last.code;voucher=last.code;}}
+      catch{}
+    }
     if(assets){if(!busy)render();return;}
     dialog.innerHTML='<button class="nw-close" aria-label="Fechar roda de Natal">×</button><p class="nw-loading" role="status">A preparar a tua roda…</p>';
     dialog.querySelector('button').onclick=()=>dialog.close();
@@ -207,6 +222,6 @@ window.NatalMembershipPayload=payload;
     if(location.pathname.startsWith('/checkout/')&&state.selected&&state.index!==null){const note=document.createElement('aside');note.className='nw-cart-note';note.innerHTML=`<strong>${window.NatalWheel.prizes[state.index]}</strong><span>Pré-visualização — este prémio ainda não pode ser utilizado.</span>`;document.querySelector('main,#main,#containerSite')?.prepend(note);}
   }
   if(!server.rodadas&&server.premios?.length){const last=server.premios.at(-1);state.index=last.segment;state.rotation=window.NatalWheel.rotation(0,last.segment);state.code=last.code;voucher=last.code;}
-  install();open();
+  install();if(autoOpen){try{localStorage.setItem(SEEN,'1')}catch{}open();}
 })();
 })().catch(()=>{});
