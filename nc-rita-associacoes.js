@@ -460,7 +460,8 @@
     const body={};
     if(saved?.token&&(!saved.userId||saved.userId===userId))body.token=saved.token;
     if(userId)body.id_utilizador=userId;
-    if(!body.token&&!body.id_utilizador)return;
+    // Only with the member token the wheel saved: a shop id alone costs the worker two ActiveCampaign requests.
+    if(!body.token)return;
     const key=userId||'token';
     let list=null;
     try{const c=JSON.parse(sessionStorage.getItem('nc-roda-premios')||'null');if(c&&c.key===key&&c.at>Date.now()-300000)list=c.premios}catch{}

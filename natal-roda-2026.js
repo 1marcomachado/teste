@@ -178,7 +178,7 @@ window.NatalMembershipPayload=payload;
         localStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
         server=await call('estado');
         if(!server.membro)throw Error('estado');
-        if(!server.rodadas&&server.premios?.length){const last=server.premios.at(-1);state={member:true,returning:true,index:last.segment,rotation:window.NatalWheel.rotation(0,last.segment),code:last.code};voucher=last.code;}
+        if(!server.rodadas&&server.premios?.length){const last=nwOpen()[0]||server.premios.at(-1);state={member:true,returning:true,index:last.segment,rotation:window.NatalWheel.rotation(0,last.segment),code:last.code};voucher=last.code;}
         else state={member:true,returning:mode==='existing',index:null,rotation:state.rotation||0,code:null};
         draft.new={};draft.existing={};render();dialog.scrollTop=0;dialog.querySelector('.nw-spin:not([disabled])')?.focus({preventScroll:true});if(matchMedia('(max-width:700px)').matches)requestAnimationFrame(()=>{
       const button=dialog.querySelector('.nw-spin').getBoundingClientRect();
@@ -245,7 +245,7 @@ window.NatalMembershipPayload=payload;
   async function open(){
     if(!dialog.open)dialog.showModal();
     if(server.pending){
-      try{server=await call('estado');state.member=!!server.membro;if(!server.rodadas&&server.premios?.length){const last=server.premios.at(-1);state.index=last.segment;state.rotation=window.NatalWheel.rotation(0,last.segment);state.code=last.code;voucher=last.code;}}
+      try{server=await call('estado');state.member=!!server.membro;if(!server.rodadas&&server.premios?.length){const last=nwOpen()[0]||server.premios.at(-1);state.index=last.segment;state.rotation=window.NatalWheel.rotation(0,last.segment);state.code=last.code;voucher=last.code;}}
       catch{}
     }
     if(assets){if(!busy)render();return;}
@@ -263,7 +263,7 @@ window.NatalMembershipPayload=payload;
         window.addEventListener('bazarclub:membership',async e=>{if(!e.detail?.subscribed||state.member)return;try{server=await call('estado');state.member=!!server.membro;if(dialog.open&&assets&&!busy)render();}catch{}});
     if(location.pathname.startsWith('/checkout/')&&state.selected&&state.index!==null){const note=document.createElement('aside');note.className='nw-cart-note';note.innerHTML=`<strong>${window.NatalWheel.prizes[state.index]}</strong><span>Pré-visualização — este prémio ainda não pode ser utilizado.</span>`;document.querySelector('main,#main,#containerSite')?.prepend(note);}
   }
-  if(!server.rodadas&&server.premios?.length){const last=server.premios.at(-1);state.index=last.segment;state.rotation=window.NatalWheel.rotation(0,last.segment);state.code=last.code;voucher=last.code;}
+  if(!server.rodadas&&server.premios?.length){const last=nwOpen()[0]||server.premios.at(-1);state.index=last.segment;state.rotation=window.NatalWheel.rotation(0,last.segment);state.code=last.code;voucher=last.code;}
   install();if(autoOpen){try{localStorage.setItem(SEEN,'1')}catch{}open();}
 })();
 })().catch(()=>{});
