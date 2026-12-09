@@ -1,4 +1,7 @@
 // Natal 2026 checkout entry, loaded by expression 306 (a field limited to 300 characters).
-// The demo cart keeps its old condition; the wheel code check runs for every visitor.
-if (/natal-demo=1/.test(location.search) || sessionStorage.nc > Date.now()) import('https://cdn.jsdelivr.net/gh/1marcomachado/teste@8be05e0/nc-rita-associacoes.js');
-import('https://cdn.jsdelivr.net/gh/1marcomachado/teste@a3e9ccc366f97412f3bab5a095fa9fdd1dab9716/natal-roda-carrinho.js');
+// From 09/12 Rita's Natal cart runs for every visitor of the PT cart (it stops by itself on 25/12). It carries its own
+// check of wheel codes; natal-roda-carrinho.js makes the same check wherever the cart did not install it.
+const cdn = 'https://cdn.jsdelivr.net/gh/1marcomachado/teste@';
+import(cdn + '950f52570428ae7e162c6415ec8760f5132838c7/nc-rita-associacoes.js')
+  .catch(() => {})
+  .finally(() => import(cdn + 'a3e9ccc366f97412f3bab5a095fa9fdd1dab9716/natal-roda-carrinho.js'));
