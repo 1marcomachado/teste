@@ -1,9 +1,10 @@
-/* Faixa de Natal por baixo do cabeçalho da página inicial (desenho da Rita, N1/N2 DHome e MHome).
+/* Faixa de Natal por baixo do cabeçalho (desenho da Rita, N1/N2 DHome e MHome); desde 09/12 em todas as páginas PT, a pedido.
    Até 18/12: «Encomenda até 20 de dezembro…»; 19 e 20/12: contagem até 20/12 23:59; 21 a 24/12: lojas e levantamento.
    ?natal-faixa=1|2|3 mostra uma fase para testar. */
 (()=>{
 'use strict';
-if(location.hostname!=='www.bzronline.com'||!/^\/pt\/?$/.test(location.pathname))return;
+if(location.hostname!=='www.bzronline.com'||!/^\/pt(\/|$)/.test(location.pathname))return;
+const isHome=/^\/pt\/?$/.test(location.pathname);
 const forced=Number(new URLSearchParams(location.search).get('natal-faixa'));
 const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon'}).format(new Date());
 const phase=forced>=1&&forced<=3?forced:day<='2026-12-18'?1:day<='2026-12-20'?2:day<='2026-12-24'?3:0;
@@ -52,7 +53,7 @@ function build(){
 }
 function place(){
   if(document.getElementById('natal-faixa'))return true;
-  const home=document.querySelector('#main.home .wrapper-home');
+  const home=isHome?document.querySelector('#main.home .wrapper-home'):document.querySelector('section#main');
   if(!home)return false;
   if(!document.getElementById('natal-faixa-css')){const s=document.createElement('style');s.id='natal-faixa-css';s.textContent=css;document.head.append(s);}
   home.prepend(build());
