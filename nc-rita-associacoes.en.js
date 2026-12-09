@@ -251,6 +251,62 @@
   const footwear=names.some(n=>/trainer|sneaker|shoe|boot|gazelle/.test(n));
   const suede=names.some(n=>/suede|nubuck|nobuck|gazelle/.test(n));
   const clothing=names.some(n=>/t-shirt|jacket|sweat|trousers|pants|hoodie|jumper/.test(n));
+  // 09/12: stock and price come from the product page itself (each size option carries stock="N"). The suggestions JSON
+  // and the catalogue keep the stock and prices of the day they were made, and Redicom accepts sold-out sizes in the cart.
+  // Only what is about to be shown is checked, 4 pages at a time, and the answer is kept 10 minutes in this tab.
+  const STOCK_KEY='nc-stock', STOCK_TTL=600000;
+  const sitePath=({sp:'es',es:'es',gb:'en',en:'en'})[(document.documentElement.lang||'pt').slice(0,2).toLowerCase()]||'pt';
+  let stockCache={};
+  try{stockCache=JSON.parse(sessionStorage.getItem(STOCK_KEY)||'{}')}catch{}
+  for(const k of Object.keys(stockCache))if(!(Date.now()-stockCache[k].t<STOCK_TTL))delete stockCache[k];
+  const stockQueue=[], stockWaiting=new Set();
+  let stockRunning=0, stockRender=null;
+  const stockId=p=>String(p.id || Object.values(p.sizes || {})[0] || '');
+  const priceCents=t=>Math.round(parseFloat(String(t || '').replace(/[^\d,]/g,'').replace(',','.'))*100) || 0;
+  async function readStock(id){
+    const response=await fetch('/'+sitePath+'/item_'+Number(id)+'.html',{credentials:'same-origin'});
+    if(!response.ok)return {t:Date.now(),on:[]};
+    const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+    const options=[...doc.querySelectorAll('#sizes option[pid]')];
+    const box=[...doc.querySelectorAll('div.price')].find(d=>!d.closest('[class*="mini-cart"]') && d.querySelector('span.current'));
+    return {t:Date.now(),on:options.filter(o=>Number(o.getAttribute('stock'))>0).map(o=>o.value),price:priceCents(box?.querySelector('span.current')?.textContent),old:priceCents(box?.querySelector('span.old')?.textContent)};
+  }
+  function pumpStock(){
+    while(stockRunning<4 && stockQueue.length){
+      const id=stockQueue.shift();stockRunning++;
+      readStock(id).catch(()=>({t:Date.now(),on:[]})).then(answer=>{
+        stockCache[id]=answer;
+        try{sessionStorage.setItem(STOCK_KEY,JSON.stringify(stockCache))}catch{}
+      }).finally(()=>{
+        stockRunning--;stockWaiting.delete(id);pumpStock();
+        clearTimeout(stockRender);
+        stockRender=setTimeout(()=>{try{markPostals();render()}catch{}},150);
+      });
+    }
+  }
+  // True once the page confirmed stock now; then only sizes with stock stay, at today's price. Unknown ones are queued.
+  function liveStock(p){
+    const id=stockId(p), known=stockCache[id];
+    if(!known){
+      if(id && !stockWaiting.has(id)){stockWaiting.add(id);stockQueue.push(id);pumpStock()}
+      return false;
+    }
+    if(!known.on?.length)return false;
+    if(p.sizes){
+      const keep=Object.fromEntries(Object.entries(p.sizes).filter(([,v])=>known.on.includes(String(v))));
+      if(!Object.keys(keep).length)return false;
+      p.sizes=keep;
+    }
+    if(known.price>0){p.price=known.price;p.discounted=known.old>known.price}
+    return true;
+  }
+  // Sold-out postcards stay in the fan and the zoom, but their button says so and cannot add them.
+  function markPostals(){
+    for(const row of section.querySelectorAll('[data-cards] [data-postal]')){
+      const known=stockCache[row.dataset.postal], button=row.querySelector('button:not(.zoom)');
+      if(known && !known.on?.length && button && button.textContent!=='In your cart'){button.disabled=true;button.textContent='Sold out'}
+    }
+  }
   let busy=false;
   async function add(id,source,button){
     if (!id || busy) return;
@@ -327,6 +383,7 @@
     preview.className='postal-hover';preview.setAttribute('aria-hidden','true');
     preview.append(img.cloneNode(),'Click to enlarge');closer.append(preview);
     closer.onclick=()=>showPostal(id);
+    row.dataset.postal=String(p.id);liveStock(p);
     section.querySelector('[data-cards]').append(row);
   }
   // Wheel prizes. Vouchers sit in the member's wallet; gift codes are typed in the cart and become Redicom campaigns 553-559.
@@ -690,7 +747,13 @@
       seen.add(n);return true;
         });
     const completes=matches.filter(p=>p.price>=suggestionGap);
-    const shortlist=(suggestionGap && completes.length?completes:matches).sort((a,b)=>suggestionGap?Math.abs(a.price-suggestionGap)-Math.abs(b.price-suggestionGap):0);
+    const sorted=(suggestionGap && completes.length?completes:matches).sort((a,b)=>suggestionGap?Math.abs(a.price-suggestionGap)-Math.abs(b.price-suggestionGap):0);
+    // Only products whose page confirmed stock; the rest are checked and render() runs again when they answer.
+    const shortlist=[];
+    for(const p of sorted){
+      if(liveStock(p))shortlist.push(p);
+      if(useAssociations && shortlist.length+stockWaiting.size>=20)break;
+    }
     const chosen=shortlist.slice(0,useAssociations?16:7);
     if(ritaView && !useAssociations){
       const groups=new Map();
@@ -709,7 +772,7 @@
       const cap={name:'Adidas Adicolor Classic Trefoil Baseball Brown Cap',price:1999,image:'https://1565619539.rsc.cdn77.org/images_prods_static/SKU_GROUP/KC8037_1.jpg?v=1772558328',sizes:{'XS/S':407635}};
       const pool=shortlist.slice();
       for(const extra of [cap,socks]){
-        if(!names.includes(extra.name.toLowerCase()) && extra.price<=subtotal*.3)pool.push(extra);
+        if(!names.includes(extra.name.toLowerCase()) && extra.price<=subtotal*.3 && liveStock(extra))pool.push(extra);
       }
       const order=['reviver','trefoil baseball brown','essentials khaki','waterproof protector','trucker beige','essentials white','crew socks','crep protect eraser'];
       chosen.length=0;
