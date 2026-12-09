@@ -60,8 +60,10 @@ function place(){
   home.prepend(strip);
   // Outside the home page the site's category bar (li.sel > .submenu, absolute) can hang below the header and over the
   // top of #main: push the strip down to its bottom. Hover menus are other li, so they never move it.
+  // Measured only with the page at the top: rects are relative to the window, and once the visitor has scrolled the
+  // header is fixed while the strip has moved up, which gave a margin as tall as the scroll (white page, 09/12).
   const align=()=>{
-    if(isHome)return;
+    if(isHome||scrollY>2)return;
     strip.style.marginTop='0px';
     const header=document.querySelector('#header');
     if(!header)return;
@@ -69,10 +71,11 @@ function place(){
     const bar=header.querySelector('nav.menu > ul > li.sel > .submenu');
     if(bar&&bar.offsetHeight)bottom=Math.max(bottom,bar.getBoundingClientRect().bottom);
     const gap=Math.round(bottom-strip.getBoundingClientRect().top);
-    if(gap>0)strip.style.marginTop=gap+'px';
+    if(gap>0)strip.style.marginTop=Math.min(gap,200)+'px';
   };
   align();
   addEventListener('resize',align);addEventListener('load',align);
+  addEventListener('scroll',()=>{if(scrollY<=2)align();},{passive:true});
   [500,1500,3000,6000].forEach(ms=>setTimeout(align,ms));
   return true;
 }
