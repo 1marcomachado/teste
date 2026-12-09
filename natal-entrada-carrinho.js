@@ -1,6 +1,6 @@
 ;(() => {
   const style = document.createElement('style');
-  style.textContent = 'a.logo img[src*="/sysimages/logo-bzr_new.svg"]{content:url("https://cdn.jsdelivr.net/gh/1marcomachado/teste@be9ea27db1f0a252ff7decaee8f7a3c4341b9660/bzr-logo-natal-2026.svg");width:96px!important;height:48px!important;object-fit:contain} @media(max-width:767px){a.logo img[src*="/sysimages/logo-bzr_new.svg"]{width:64px!important;height:32px!important}} @media(min-width:768px){body:has(.online_chat_mini_button) .nw-launch{bottom:72px!important}}';
+  style.textContent = 'a.logo img[src*="/sysimages/logo-bzr_new.svg"]{content:url("https://cdn.jsdelivr.net/gh/1marcomachado/teste@be9ea27db1f0a252ff7decaee8f7a3c4341b9660/bzr-logo-natal-2026.svg");width:96px!important;height:48px!important;object-fit:contain} @media(max-width:767px){a.logo img[src*="/sysimages/logo-bzr_new.svg"]{width:64px!important;height:32px!important}} .nw-launch{display:inline-flex!important;align-items:center;gap:8px} .nw-launch-icon{flex:none;display:block} .online_chat.online_chat_mini_button{top:50%!important;bottom:auto!important;right:0!important;left:auto!important;transform:translateY(-50%);width:auto!important;height:auto!important} .online_chat.online_chat_mini_button .header_chat{padding:10px 12px 10px 14px!important;background:rgba(85,85,85,.55)!important;border-radius:22px 0 0 22px!important} .online_chat.online_chat_mini_button .dec_1_chat{display:none!important} .online_chat.online_chat_mini_button .icon_1_chat{margin:0!important;filter:brightness(0) invert(1)}';
   document.head.append(style);
 })();
 (()=>{
@@ -14,7 +14,7 @@
   if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-piloto')==='vale5'){load('d0225667dbca6e49449bd88d05ed568e261a00b1/natal-piloto-vale5.js');}
   // Natal wheel, public from 08/12: floating button on every PT page, opened by itself once per visitor.
   // Ends with the NATAL_RODA window (25/12 00:00 UTC): after that the wheel is no longer loaded, even if bar 62 still points here.
-  if(location.origin==='https://www.bzronline.com' && location.pathname.startsWith('/pt/') && Date.now()<Date.parse('2026-12-25T00:00:00Z')){load('46d251adc3862900bc21d5c9d1359fd989a33798/natal-roda-2026.js');}
+  if(location.origin==='https://www.bzronline.com' && location.pathname.startsWith('/pt/') && Date.now()<Date.parse('2026-12-25T00:00:00Z')){load('c77fc02fa6f16a58a9a1f4f95f4b00d8fb8dda1a/natal-roda-2026.js');}
   // Rita, 09/12: faixa de Natal por baixo do cabeçalho em todas as páginas PT (o próprio script para depois de 24/12).
   load('17b6a28d68f37cd057b9d9212705659ef183b2e7/natal-faixa-2026.js');
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
