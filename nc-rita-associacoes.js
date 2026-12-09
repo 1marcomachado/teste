@@ -634,7 +634,7 @@
       progress.setAttribute('aria-label','Valor elegível para o prémio da roda da sorte');
       progress.setAttribute('aria-valuetext',gap && !applied?money(eligible)+' de '+euros(min):'Mínimo de '+euros(min)+' atingido');
       if(removed){const note=document.createElement('p');note.textContent='Retirámos o vale: os postais e cartões presente não contam para os '+euros(min)+'.';description.after(note)}
-      panel.append(progress);
+      if(description.classList.contains('premio-ok'))description.before(progress);else panel.append(progress);
       if(gift?.campaign===557 && !gap){
         // Rita's layout: bar first, then prize picture and text, then the picker.
         const row=document.createElement('div'),img=document.createElement('img');

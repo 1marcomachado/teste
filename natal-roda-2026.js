@@ -100,7 +100,7 @@ window.NatalMembershipPayload=payload;
   }
   const nwShort=["Meias Pixis","Vale 5 €","Cordões Pixis","Moleskine","Vans","Crep Protect","T-shirt Pixis","Vale 25 €","Postal de Natal","Vale 10 €"];
   const nwPrize=seg=>{const l=(server?.premios||[]).filter(p=>p.segment===seg);return l[l.length-1]||null;};
-  const nwDate=iso=>iso.slice(0,10).split('-').reverse().join('/');
+  const nwDate=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
   const nwUntil=seg=>'Válido até '+nwDate(nwPrize(seg)?.ate||new Date(Math.min(Date.now()+14*864e5,Date.UTC(2026,11,24))).toISOString());
   const nwOpen=()=>{const seen=new Set();return (server?.premios||[]).slice().reverse().filter(p=>!p.usado&&!p.expirado&&!seen.has(p.segment)&&seen.add(p.segment));};
   const prizeTitles=["3 pares de meias Pixis de oferta", "5 € para as tuas prendas", "Cordões + formas Pixis de oferta", "Caderno Moleskine de oferta", "Sapatilhas Vans à tua escolha", "Crep Protect de oferta", "T-shirt Pixis Abel de oferta", "25 € para as tuas prendas", "Postal de Natal de oferta", "10 € para as tuas prendas"];
