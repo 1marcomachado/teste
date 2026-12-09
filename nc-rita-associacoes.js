@@ -206,6 +206,7 @@
       #natal-cart-extras [data-vale] .premio-tabs .premio-min,#natal-cart-extras [data-vale] .premio-tabs .premio-ate{font-size:11px}
       #natal-cart-extras [data-vale] .premio-tabs .premio-ate.urgente{color:#d93025;font-weight:bold}
       #natal-cart-extras [data-vale] .premio-tabs button[aria-selected="true"] .premio-ate.urgente{color:#ff8a80}
+      @media(max-width:767px){#natal-cart-extras [data-vale] .premio-tabs button{flex:1 1 calc(50% - 5px);padding:8px 10px}}
       #natal-cart-extras.rita-postais [data-vale] p.premio-nota{font-size:12px;color:#666}
       #natal-cart-extras.rita-postais [data-vale] p.premio-ok{display:flex;gap:10px;align-items:flex-start;background:#f2f8f4;border-left:4px solid #2e9e4f;padding:12px 14px}
       #natal-cart-extras.rita-postais [data-vale] p.premio-ok svg{flex:none;margin-top:2px}
