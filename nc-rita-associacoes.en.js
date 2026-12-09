@@ -253,7 +253,7 @@
   const clothing=names.some(n=>/t-shirt|jacket|sweat|trousers|pants|hoodie|jumper/.test(n));
   // 09/12: stock and price come from the product page itself (each size option carries stock="N"). The suggestions JSON
   // and the catalogue keep the stock and prices of the day they were made, and Redicom accepts sold-out sizes in the cart.
-  // Only what is about to be shown is checked, 4 pages at a time, and the answer is kept 10 minutes in this tab.
+  // Only what is about to be shown is checked (8 suggestions, ~90 KB a page), 4 pages at a time, kept 10 minutes in this tab.
   const STOCK_KEY='nc-stock', STOCK_TTL=600000;
   const sitePath=({sp:'es',es:'es',gb:'en',en:'en'})[(document.documentElement.lang||'pt').slice(0,2).toLowerCase()]||'pt';
   let stockCache={};
@@ -371,6 +371,8 @@
     else if(e.target.closest('.postal-next'))showPostal(order[order.indexOf(activePostal)+1]);
     else zoom.close();
   };
+  // The postcards are checked when the block opens (their stock is high and each page weighs ~90 KB).
+  section.querySelector('[data-postal-block]')?.addEventListener('toggle',e=>{if(e.target.open)cards.forEach(p=>{if(order.includes(p.id))liveStock(p)})});
   for(const id of order){
     const p=cards.find(item=>item.id===id);
     if(!p)continue;
@@ -383,7 +385,7 @@
     preview.className='postal-hover';preview.setAttribute('aria-hidden','true');
     preview.append(img.cloneNode(),'Click to enlarge');closer.append(preview);
     closer.onclick=()=>showPostal(id);
-    row.dataset.postal=String(p.id);liveStock(p);
+    row.dataset.postal=String(p.id);
     section.querySelector('[data-cards]').append(row);
   }
   // Wheel prizes. Vouchers sit in the member's wallet; gift codes are typed in the cart and become Redicom campaigns 553-559.
@@ -752,9 +754,9 @@
     const shortlist=[];
     for(const p of sorted){
       if(liveStock(p))shortlist.push(p);
-      if(useAssociations && shortlist.length+stockWaiting.size>=20)break;
+      if(useAssociations && shortlist.length+stockWaiting.size>=10)break;
     }
-    const chosen=shortlist.slice(0,useAssociations?16:7);
+    const chosen=shortlist.slice(0,useAssociations?8:7);
     if(ritaView && !useAssociations){
       const groups=new Map();
       for(const product of shortlist){
