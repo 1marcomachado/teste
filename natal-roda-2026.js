@@ -1,4 +1,5 @@
-function bzrCheckout(){ location.assign('/checkout/v1/?id=1'); }
+function bzrCartCount(){ const n=document.querySelector('#rdc-cart-item-count'); return n?(Number(n.textContent.trim())||0):-1; }
+function bzrCheckout(){ location.assign(bzrCartCount()===0?'/pt/natal-2026/natal-bzr_3477.html':'/checkout/v1/?id=1'); }
 (async()=>{
   // Natal 2026 wheel for BAZARclub members. The worker keeps the spins, draws the prize and returns its code.
   const params=new URLSearchParams(location.search);
@@ -106,12 +107,14 @@ window.NatalMembershipPayload=payload;
       dialog.querySelector('.nw-ticket strong').textContent=voucher;
       dialog.querySelector('.nw-next-play')?.remove();
       use.disabled=false;
-      use.textContent='Copiar código e ir para o carrinho';
-      note.textContent='Aplica o código no campo de desconto do carrinho.';
-      if(server.rodadas>0){const again=document.createElement('button');again.type='button';again.className='nw-primary';again.style.marginTop='12px';again.textContent=server.rodadas>1?'GIRAR OUTRA VEZ ('+server.rodadas+')':'GIRAR OUTRA VEZ';again.onclick=()=>{state.index=null;voucher=null;render();dialog.querySelector('.nw-spin')?.focus({preventScroll:true});};use.after(again);}
+      const emptyCart=bzrCartCount()===0;
+      use.textContent=emptyCart?'Copiar código e ver produtos':'Copiar código e ir para o carrinho';
+      note.textContent=emptyCart?'Escolhe os teus produtos e aplica o código no campo de desconto do carrinho.':'Aplica o código no campo de desconto do carrinho.';
+      const mail=document.createElement('span');mail.className='nw-code-note';mail.textContent='Enviaremos também o código para o teu email.';note.after(mail);
+      if(server.rodadas>0){const again=document.createElement('button');again.type='button';again.className='nw-primary';again.style.marginTop='12px';again.textContent=server.rodadas>1?'GIRAR OUTRA VEZ ('+server.rodadas+')':'GIRAR OUTRA VEZ';again.onclick=()=>{state.index=null;voucher=null;render();dialog.querySelector('.nw-spin')?.focus({preventScroll:true});};mail.after(again);}
       use.onclick=async()=>{
         try { await navigator.clipboard.writeText(voucher); }
-        catch { note.textContent='Copia o código acima antes de abrir o carrinho.'; use.textContent='Ir para o carrinho'; use.onclick=()=>bzrCheckout(); return; }
+        catch { note.textContent=emptyCart?'Copia o código acima antes de continuar.':'Copia o código acima antes de abrir o carrinho.'; use.textContent=emptyCart?'Ver produtos':'Ir para o carrinho'; use.onclick=()=>bzrCheckout(); return; }
         bzrCheckout();
       };
     }
