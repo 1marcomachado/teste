@@ -528,8 +528,8 @@
         description.querySelectorAll('strong')[1].textContent=prize?.name || '5 € para as tuas prendas';
         description.querySelector('span').textContent=euros(min);
       }else{
-        description.innerHTML='<strong>Boa! Já chegaste lá.</strong> Ganhaste <strong></strong>.';
-        description.querySelectorAll('strong')[1].textContent=prize?.won || '5 € para as tuas prendas';
+        // Rita, 9 Dec: the design's text.
+        description.innerHTML='<strong>Boa! Já chegaste lá.</strong> O teu prémio da roda da sorte já fica nesta compra.';
         if(prize?.choose){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
         if(prize?.campaign===557){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' Limitado ao stock existente.';description.append(note)}
       }

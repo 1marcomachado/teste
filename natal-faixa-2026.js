@@ -1,0 +1,64 @@
+/* Faixa de Natal por baixo do cabeçalho da página inicial (desenho da Rita, N1/N2 DHome e MHome).
+   Até 18/12: «Encomenda até 20 de dezembro…»; 19 e 20/12: contagem até 20/12 23:59; 21 a 24/12: lojas e levantamento.
+   ?natal-faixa=1|2|3 mostra uma fase para testar. */
+(()=>{
+'use strict';
+if(location.hostname!=='www.bzronline.com'||!/^\/pt\/?$/.test(location.pathname))return;
+const forced=Number(new URLSearchParams(location.search).get('natal-faixa'));
+const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon'}).format(new Date());
+const phase=forced>=1&&forced<=3?forced:day<='2026-12-18'?1:day<='2026-12-20'?2:day<='2026-12-24'?3:0;
+if(!phase)return;
+const deadline=Date.parse('2026-12-20T23:59:00Z'); // 23:59 em Lisboa (UTC+0 em dezembro)
+const css=`
+#natal-faixa{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 40px;background:#EFEFEF;color:#0B0B0B;border-top:1px solid #E0E0E0;text-decoration:none;box-sizing:border-box}
+#natal-faixa:hover,#natal-faixa:focus{color:#0B0B0B;text-decoration:none}
+#natal-faixa .nf-txt{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:700;line-height:1.45;text-align:center}
+#natal-faixa .nf-link{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#natal-faixa .nf-cd{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 4px}
+#natal-faixa .nf-cd span{display:inline-block;min-width:22px;padding:2px 4px;background:#FFFFFF;border:1px solid #CFCFCF;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+#natal-faixa svg{flex:none}
+@media(max-width:767px){
+ #natal-faixa{padding:12px 16px}
+ #natal-faixa .nf-txt{display:block;font-size:12.5px;text-align:left}
+ #natal-faixa .nf-cd span{min-width:20px;padding:1px 3px}
+}`;
+const arrow='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M22 12l-5-5M22 12l-5 5"></path></svg>';
+const two=n=>String(n).padStart(2,'0');
+function countdown(){
+  const ms=Math.max(0,deadline-Date.now());
+  return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(two);
+}
+function build(){
+  const a=document.createElement('a');a.id='natal-faixa';
+  let text;
+  if(phase===3){
+    a.href='/pt/comprar/cartao-presente_1643.html';
+    text='<span>Ainda vais a tempo: passa numa das nossas 9 lojas ou compra online e levanta na loja. <span class="nf-link">Saber mais</span></span>';
+  }else{
+    a.href='/pt/natal-2026/natal-bzr_3477.html';
+    text=phase===2&&Date.now()<deadline
+      ?'<span>Últimas horas para receber antes do Natal: <span class="nf-cd" role="timer" aria-label="Tempo que falta"><span></span>:<span></span>:<span></span></span> <span class="nf-link">Ver presentes</span></span>'
+      :'<span>Encomenda até 20 de dezembro e recebe antes do Natal. <span class="nf-link">Ver presentes</span></span>';
+  }
+  a.innerHTML='<span class="nf-txt">'+text+'</span>'+arrow;
+  const cells=a.querySelectorAll('.nf-cd span');
+  if(cells.length){
+    const tick=()=>{countdown().forEach((v,i)=>{cells[i].textContent=v});if(Date.now()>=deadline)clearInterval(timer)};
+    const timer=setInterval(tick,1000);tick();
+  }
+  return a;
+}
+function place(){
+  if(document.getElementById('natal-faixa'))return true;
+  const home=document.querySelector('#main.home .wrapper-home');
+  if(!home)return false;
+  if(!document.getElementById('natal-faixa-css')){const s=document.createElement('style');s.id='natal-faixa-css';s.textContent=css;document.head.append(s);}
+  home.prepend(build());
+  return true;
+}
+if(!place()){
+  const obs=new MutationObserver(()=>{if(place())obs.disconnect()});
+  obs.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(()=>obs.disconnect(),15000);
+}
+})();
