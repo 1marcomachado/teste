@@ -10,13 +10,17 @@
     script.src=cdn+path;
     document.head.append(script);
   }
-  load('7e6c2b3/natal-topbar-2026.js');
+  // 09/12: the ES and EN sites get their own translated copies (traduzir-natal-2026.py); PT keeps its files.
+  const lang=(location.pathname.match(/^\/(pt|es|en)(?:\/|$)/)||[])[1];
+  const htmlLang=/^(es|en)/i.test(document.documentElement.lang||'')?document.documentElement.lang.slice(0,2).toLowerCase():'pt';
+  const i18n='0c637793b5670b615d049ee1a4846d9e9fb24201/';
+  load(htmlLang==='pt'?'7e6c2b3/natal-topbar-2026.js':i18n+'natal-topbar-2026.'+htmlLang+'.js');
   if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-piloto')==='vale5'){load('d0225667dbca6e49449bd88d05ed568e261a00b1/natal-piloto-vale5.js');}
   // Natal wheel, public from 08/12: floating button on every PT page, opened by itself once per visitor.
   // Ends with the NATAL_RODA window (25/12 00:00 UTC): after that the wheel is no longer loaded, even if bar 62 still points here.
-  if(location.origin==='https://www.bzronline.com' && location.pathname.startsWith('/pt/') && Date.now()<Date.parse('2026-12-25T00:00:00Z')){load('98fef0393c6ede0beeefc3647dcb35b37fb9e983/natal-roda-2026.js');}
+  if(location.origin==='https://www.bzronline.com' && lang && Date.now()<Date.parse('2026-12-25T00:00:00Z')){load(lang==='pt'?'98fef0393c6ede0beeefc3647dcb35b37fb9e983/natal-roda-2026.js':i18n+'natal-roda-2026.'+lang+'.js');}
   // Rita, 09/12: faixa de Natal por baixo do cabeçalho em todas as páginas PT (o próprio script para depois de 24/12).
-  load('17b6a28d68f37cd057b9d9212705659ef183b2e7/natal-faixa-2026.js');
+  if(lang)load(lang==='pt'?'17b6a28d68f37cd057b9d9212705659ef183b2e7/natal-faixa-2026.js':i18n+'natal-faixa-2026.'+lang+'.js');
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
   if (onGuide && !document.getElementById("nt-cartao-online")) {
     const style=document.createElement("style");
@@ -29,7 +33,7 @@
 })();
 
 // Final 4/12 layout of the won and spinning states, first made for the demo wheel; now for the public wheel (same page window).
-if(location.origin==='https://www.bzronline.com'&&location.pathname.startsWith('/pt/')&&Date.now()<Date.parse('2026-12-25T00:00:00Z')){
+if(location.origin==='https://www.bzronline.com'&&/^\/(pt|es|en)\//.test(location.pathname)&&Date.now()<Date.parse('2026-12-25T00:00:00Z')){
   const style=document.createElement('style');
   style.textContent='@media(max-width:700px){.nw-widget .nw-dialog.nw-won .nw-layout .nw-prize-photo{width:min(100%,150px);height:clamp(112px,36vw,140px);max-width:100%;object-fit:contain;background:radial-gradient(ellipse at center,rgba(255,248,219,.33),rgba(255,248,219,.18) 40%,transparent 72%)}}';
   style.textContent += "@media (max-width: 700px) {\n  .nw-widget .nw-dialog.nw-won .nw-layout .nw-wheel {\n    grid-area: 2 / 1;\n    align-self: center;\n    justify-self: center;\n  }\n  .nw-widget .nw-dialog.nw-won .nw-layout .nw-prize-photo {\n    grid-area: 2 / 2;\n    align-self: center;\n    justify-self: center;\n  }\n  .nw-widget .nw-dialog.nw-won .nw-layout:not(:has(.nw-prize-photo)) .nw-wheel { grid-column: 1 / -1; }\n  .nw-widget .nw-dialog.nw-won .nw-result > :is(.nw-kicker,h3,h3 + p) {\n    grid-column: 1 / -1;\n    justify-self: center;\n    text-align: center;\n    max-width: 100%;\n  }\n  .nw-widget .nw-dialog.nw-won .nw-result > .nw-kicker { grid-row: 3; }\n  .nw-widget .nw-dialog.nw-won .nw-result > h3 { grid-row: 4; }\n  .nw-widget .nw-dialog.nw-won .nw-result > h3 + p { grid-row: 5; }\n}\n";
