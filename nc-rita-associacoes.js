@@ -195,6 +195,22 @@
       #natal-cart-extras [data-vale] .vans-pronto{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f6efe2;border:1px dashed #c9a34e;padding:12px 14px;font-size:13px;line-height:1.45}
       #natal-cart-extras [data-vale] .vans-pronto button{justify-self:auto;text-transform:none;letter-spacing:0;min-height:0;padding:0;border:0;background:none;font-size:12px;color:#1a5cb0;text-decoration:underline}
       @media(max-width:767px){#natal-cart-extras [data-vale] .vans-models{grid-template-columns:repeat(2,minmax(0,1fr))}#natal-cart-extras [data-vale] .vans-premio img{width:90px}}
+      #natal-cart-extras [data-vale] .premio-tabs{display:flex;flex-wrap:wrap;gap:10px}
+      #natal-cart-extras [data-vale] .premio-tabs button{justify-self:auto;display:flex;align-items:center;gap:10px;min-width:0;min-height:0;padding:9px 12px;border:1.5px dashed #bdbdbd;border-radius:4px;background:#fff;color:#111;text-align:left;text-transform:none;letter-spacing:0;font:12px/1.25 'Metrocity-Book',Arial,sans-serif;cursor:pointer}
+      #natal-cart-extras [data-vale] .premio-tabs button[aria-selected="true"]{border-style:solid;border-color:#333;background:#333;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+      #natal-cart-extras [data-vale] .premio-tabs .premio-vale{flex:none;width:34px;height:24px;display:flex;align-items:center;justify-content:center;background:#f4f4f4;border:1px solid #cfcfcf;color:#111;font:bold 11px/1 Arial,sans-serif}
+      #natal-cart-extras [data-vale] .premio-tabs .premio-sep{align-self:stretch;border-left:1.5px dashed #bdbdbd}
+      #natal-cart-extras [data-vale] .premio-tabs button[aria-selected="true"] .premio-sep{border-left-color:rgba(255,255,255,.45)}
+      #natal-cart-extras [data-vale] .premio-tabs .premio-txt{display:grid;gap:2px}
+      #natal-cart-extras [data-vale] .premio-tabs .premio-nome{display:flex;align-items:center;gap:5px;font:bold 12px/1.2 'Metrocity-Bold',Arial,sans-serif;text-transform:uppercase;white-space:nowrap}
+      #natal-cart-extras [data-vale] .premio-tabs .premio-min,#natal-cart-extras [data-vale] .premio-tabs .premio-ate{font-size:11px}
+      #natal-cart-extras [data-vale] .premio-tabs .premio-ate.urgente{color:#d93025;font-weight:bold}
+      #natal-cart-extras [data-vale] .premio-tabs button[aria-selected="true"] .premio-ate.urgente{color:#ff8a80}
+      #natal-cart-extras.rita-postais [data-vale] p.premio-nota{font-size:12px;color:#666}
+      #natal-cart-extras.rita-postais [data-vale] p.premio-ok{display:flex;gap:10px;align-items:flex-start;background:#f2f8f4;border-left:4px solid #2e9e4f;padding:12px 14px}
+      #natal-cart-extras.rita-postais [data-vale] p.premio-ok svg{flex:none;margin-top:2px}
+      #natal-cart-extras.rita-postais [data-vale] progress::-webkit-progress-value{background:#2e9e4f}
+      #natal-cart-extras.rita-postais [data-vale] progress::-moz-progress-bar{background:#2e9e4f}
       #natal-cart-extras.rita-postais [data-vale]:not(:empty)+[data-suggest]:not(:empty){border-top:1px solid #ddd;margin-top:14px;padding-top:14px}
       #natal-cart-extras.rita-postais .suggest-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
       #natal-cart-extras.rita-postais .suggest-nav h2{flex:1;margin:0}
@@ -434,6 +450,65 @@
       return data.ok!==false;
     }catch{return true}
   }
+  // Rita, 09/12: the prizes the member won on the wheel enter the cart by themselves. Open prizes only (not used,
+  // not past their 2 weeks), newest first, one per prize; kept 5 minutes in the session so every render does not ask.
+  let wheelPrizes=[];
+  const SHORT={553:'Crep Protect',554:'Meias Pixis',555:'Cordões Pixis',556:'Moleskine',557:'Vans',558:'T-shirt Pixis',559:'Postal de Natal'};
+  const shortName=p=>p.campaign?SHORT[p.campaign]:'Vale '+p.name.split(' para')[0];
+  async function loadWheelPrizes(){
+    let saved=null;for(const store of [localStorage,sessionStorage]){try{saved=saved||JSON.parse(store.getItem('nc-roda')||'null')}catch{}}
+    const body={};
+    if(saved?.token&&(!saved.userId||saved.userId===userId))body.token=saved.token;
+    if(userId)body.id_utilizador=userId;
+    if(!body.token&&!body.id_utilizador)return;
+    const key=userId||'token';
+    let list=null;
+    try{const c=JSON.parse(sessionStorage.getItem('nc-roda-premios')||'null');if(c&&c.key===key&&c.at>Date.now()-300000)list=c.premios}catch{}
+    if(!list){
+      const response=await fetch('https://bzrac.peboys.workers.dev/natal/roda/estado',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(data.token)localStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
+      list=Array.isArray(data.premios)?data.premios:[];
+      sessionStorage.setItem('nc-roda-premios',JSON.stringify({key,at:Date.now(),premios:list}));
+    }
+    const seen=new Set();
+    wheelPrizes=list.slice().reverse().filter(w=>w&&!w.usado&&!w.expirado&&typeof w.code==='string'&&prizeOf(w.code)&&!seen.has(w.segment)&&seen.add(w.segment))
+      .map(w=>({code:w.code.toUpperCase(),until:/^\d{4}-\d{2}-\d{2}$/.test(w.ate||'')?w.ate:'',prize:prizeOf(w.code)}));
+    if(wheelPrizes.length)render();
+  }
+  const validity=until=>{
+    if(!until)return {text:'',urgent:false};
+    const today=new Date().toLocaleDateString('sv',{timeZone:'Europe/Lisbon'});
+    const days=Math.round((Date.parse(until)-Date.parse(today))/864e5);
+    if(days<=0)return {text:'Termina hoje',urgent:true};
+    if(days===1)return {text:'Termina amanhã',urgent:true};
+    if(days<=3)return {text:'Termina em '+days+' dias',urgent:true};
+    return {text:'Válido até '+until.slice(8,10)+'/'+until.slice(5,7),urgent:false};
+  };
+  const TICK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7ED957" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function prizeTabs(pick,appliedPrize){
+    const tabs=document.createElement('div');tabs.className='premio-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Os teus prémios da roda');
+    for(const w of wheelPrizes){
+      const on=w===pick,b=document.createElement('button'),v=validity(w.until);
+      b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(on));
+      b.innerHTML=(w.prize.campaign?'':'<span class="premio-vale"></span><span class="premio-sep"></span>')+'<span class="premio-txt"><span class="premio-nome"></span><span class="premio-min"></span>'+(v.text?'<span class="premio-ate"></span>':'')+'</span>';
+      if(!w.prize.campaign)b.querySelector('.premio-vale').textContent=w.prize.name.split(' para')[0].replace(' ','');
+      const name=b.querySelector('.premio-nome');name.innerHTML=on?TICK:'';name.append(shortName(w.prize));
+      b.querySelector('.premio-min').textContent='Compra mín. '+euros(w.prize.min);
+      if(v.text){const a=b.querySelector('.premio-ate');a.textContent=v.text;if(v.urgent)a.classList.add('urgente')}
+      b.onclick=()=>{
+        if(on)return;
+        sessionStorage.setItem('nc-premio-escolhido',w.code);sessionStorage.setItem('nc-premio',w.code);
+        // Not cumulative: take the prize in use out of the order first; the chosen one enters after the reload.
+        const removal=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]');
+        if(appliedPrize&&appliedPrize!==w.prize&&removal){resume();location.href=removal.href;return}
+        render();
+      };
+      tabs.append(b);
+    }
+    return tabs;
+  }
   // natal-roda-carrinho.js makes the same check when this cart is not installed (empty cart, other pages).
   window.__natalRodaCarrinho=true;
   document.addEventListener('submit',e=>{
@@ -506,7 +581,14 @@
     const gift=campaignPrize();
     let typed=typedCode();
     if(typed && gift && prizeOf(typed)===gift){sessionStorage.removeItem('nc-premio');typed=null}
-    const prize=(appliedVoucher && prizeOf(appliedVoucher[0])) || gift || (voucher && prizeOf(voucher.dataset.code)) || prizeOf(typed);
+    const appliedPrize=(appliedVoucher && prizeOf(appliedVoucher[0])) || gift || null;
+    let pick=null;
+    if(wheelPrizes.length){
+      // The prize chosen in the tabs, else the one in use, else the first already reached, else the first.
+      pick=wheelPrizes.find(w=>w.code===sessionStorage.getItem('nc-premio-escolhido')) || (appliedPrize && wheelPrizes.find(w=>w.prize===appliedPrize)) || wheelPrizes.find(w=>eligible>=w.prize.min) || wheelPrizes[0];
+      if(appliedPrize!==pick.prize && prizeOf(typed)!==pick.prize){sessionStorage.setItem('nc-premio',pick.code);typed=pick.code}
+    }
+    const prize=appliedPrize || (pick && pick.prize) || (voucher && prizeOf(voucher.dataset.code)) || prizeOf(typed);
     const applied=!!(appliedVoucher || gift);
     const min=prize?.min ?? 6000;
     const gap=Math.max(0,min-eligible);
@@ -520,18 +602,30 @@
     const removed=!applied && valeRemoved;
     document.querySelectorAll('.desconto-card[data-code]').forEach(e=>{const p=prizeOf(e.dataset.code);if(p)e.style.display=eligible<p.min?'none':''});
     if(ritaView && (prize || removed)){
-      panel.innerHTML='<small>PRÉMIO DA RODA DA SORTE</small><p></p>';
+      panel.innerHTML='<small></small><p></p>';
+      panel.firstChild.textContent=wheelPrizes.length>1?'OS TEUS PRÉMIOS DA RODA DA SORTE ('+wheelPrizes.length+')':'PRÉMIO DA RODA DA SORTE';
       const description=panel.querySelector('p');
+      if(wheelPrizes.length){
+        panel.firstChild.after(prizeTabs(pick,appliedPrize));
+        if(wheelPrizes.length>1){const note=document.createElement('p');note.className='premio-nota';note.textContent='Os prémios não são acumuláveis: escolhe o que queres usar nesta encomenda. Os outros ficam guardados até ao fim da validade.';panel.querySelector('.premio-tabs').after(note)}
+      }
       if(gap && !applied){
         // Rita's texts (Claude design, 8 Dec).
-        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> para ganhares o teu prémio da roda da sorte: <strong></strong> (em compras a partir de <span></span> em artigos sem desconto).';
+        // Rita, 09/12: the tabs show the prize and its minimum.
+        description.innerHTML='<strong>Estás quase!</strong> Faltam <b></b> para ganhares o teu prémio da roda da sorte.';
         description.querySelector('b').textContent=money(gap);
-        description.querySelectorAll('strong')[1].textContent=prize?.name || '5 € para as tuas prendas';
-        description.querySelector('span').textContent=euros(min);
       }else{
         // Rita, 9 Dec: the design's text.
-        description.innerHTML='<strong>Boa! Já chegaste lá.</strong> O teu prémio da roda da sorte já fica nesta compra.';
-        if(prize?.choose){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
+        if(prize && prize.campaign!==557){
+          // Rita, 09/12: «Prémio garantido» box.
+          const name=prize.name.charAt(0).toUpperCase()+prize.name.slice(1);
+          const ok=!prize.campaign?'O desconto de '+prize.name.split(' para')[0]+' é aplicado no total da encomenda.':prize.campaign===558?'Escolhes o tamanho antes de finalizar.':(prize.choose||'');
+          description.className='premio-ok';
+          description.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9E4F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span><strong></strong> <span></span></span>';
+          description.querySelector('strong').textContent='Prémio garantido: '+name+'.';
+          description.querySelector('span span').textContent=ok;
+        } else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> O teu prémio da roda da sorte já fica nesta compra.';
+        if(prize?.choose && prize.campaign===557){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
         if(prize?.campaign===557){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' Limitado ao stock existente.';description.append(note)}
       }
       const progress=document.createElement('progress');
@@ -651,6 +745,7 @@
   if(!list)return;
   render();
   loadAssociations().catch(()=>{});
+  loadWheelPrizes().catch(()=>{});
   const footer=document.querySelector('#wrapper-shoppingbag-shop-footer');
   if(footer){let current=coupon();new MutationObserver(()=>{const next=coupon();if(next!==current){current=next;render()}}).observe(footer,{childList:true,subtree:true})}
 })();
