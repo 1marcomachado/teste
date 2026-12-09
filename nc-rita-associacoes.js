@@ -1,19 +1,10 @@
 (() => {
+  // Public from 09/12: Rita's Natal cart for every visitor of the PT cart summary (expression 306 is PT only), until
+  // 25/12. Before, it ran only with ?natal-demo=1&natal-vista=rita, kept across Redicom's redirects by sessionStorage.nc.
   const url = new URL(location.href);
-  if (url.pathname === '/checkout/v1/' && url.searchParams.get('id') === '1' && Number(sessionStorage.nc)>Date.now() && !url.searchParams.has('natal-demo')) {
-    url.searchParams.set('natal-demo','1');
-    if (sessionStorage.getItem('nc-return-view') === 'rita') url.searchParams.set('natal-vista','rita');
-    history.replaceState(null,'',url);
-  }
-  sessionStorage.removeItem('nc');
-  sessionStorage.removeItem('nc-return-view');
-  if (location.origin !== 'https://www.bzronline.com' || url.pathname !== '/checkout/v1/' || url.searchParams.get('id') !== '1' || url.searchParams.get('natal-demo') !== '1') return;
-  // Redicom redirects cart actions back to the clean summary URL.
-  const ritaView = url.searchParams.get('preview') === 'rita' || url.searchParams.get('natal-vista') === 'rita';
-  const resume=()=>{
-    sessionStorage.nc=String(Date.now()+20000);
-    if (ritaView) sessionStorage.setItem('nc-return-view','rita');
-  };
+  if (location.origin !== 'https://www.bzronline.com' || url.pathname !== '/checkout/v1/' || url.searchParams.get('id') !== '1' || Date.now() >= Date.parse('2026-12-25T00:00:00Z')) return;
+  const ritaView = true;
+  const resume=()=>{};
   document.addEventListener('click',e=>{if(e.target.closest('a[href*="actions_cart.php"],.frmVouchers button,.desconto-card,.rdc-shop-counter-button'))resume()},true);
   const list = document.querySelector('.wrapper-shoppingbag-product-list');
   // Empty cart: no postals, voucher panel or suggestions.
@@ -430,15 +421,20 @@
   const userId=([...document.scripts].map(s=>s.textContent.match(/'user_id':\s*'(\d{1,20})'/)).find(Boolean)||[])[1]||'';
   async function wonByClient(code){
     try{
-      const saved=JSON.parse(sessionStorage.getItem('nc-roda')||'null'),body={code};
-      if(saved?.userId===userId && saved.token)body.token=saved.token;else if(userId)body.id_utilizador=userId;
+      // The public wheel keeps the member token in localStorage (sessionStorage before), with the shop id it was saved for.
+      let saved=null;for(const store of [localStorage,sessionStorage]){try{saved=saved||JSON.parse(store.getItem('nc-roda')||'null')}catch{}}
+      const body={code};
+      if(saved?.token&&(!saved.userId||saved.userId===userId))body.token=saved.token;
+      if(userId)body.id_utilizador=userId;
       const response=await fetch('https://bzrac.peboys.workers.dev/natal/roda/verificar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
       if(!response.ok)return true;
       const data=await response.json();
-      if(data.token)sessionStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
+      if(data.token)localStorage.setItem('nc-roda',JSON.stringify({userId,token:data.token}));
       return data.ok!==false;
     }catch{return true}
   }
+  // natal-roda-carrinho.js makes the same check when this cart is not installed (empty cart, other pages).
+  window.__natalRodaCarrinho=true;
   document.addEventListener('submit',e=>{
     const form=e.target.closest?.('.frmVouchers');
     const code=form && [...form.querySelectorAll('input')].map(i=>i.value.trim()).find(v=>prizeOf(v));
