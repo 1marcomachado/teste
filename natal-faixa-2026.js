@@ -56,7 +56,24 @@ function place(){
   const home=isHome?document.querySelector('#main.home .wrapper-home'):document.querySelector('section#main');
   if(!home)return false;
   if(!document.getElementById('natal-faixa-css')){const s=document.createElement('style');s.id='natal-faixa-css';s.textContent=css;document.head.append(s);}
-  home.prepend(build());
+  const strip=build();
+  home.prepend(strip);
+  // Outside the home page the site's category bar (li.sel > .submenu, absolute) can hang below the header and over the
+  // top of #main: push the strip down to its bottom. Hover menus are other li, so they never move it.
+  const align=()=>{
+    if(isHome)return;
+    strip.style.marginTop='0px';
+    const header=document.querySelector('#header');
+    if(!header)return;
+    let bottom=header.getBoundingClientRect().bottom;
+    const bar=header.querySelector('nav.menu > ul > li.sel > .submenu');
+    if(bar&&bar.offsetHeight)bottom=Math.max(bottom,bar.getBoundingClientRect().bottom);
+    const gap=Math.round(bottom-strip.getBoundingClientRect().top);
+    if(gap>0)strip.style.marginTop=gap+'px';
+  };
+  align();
+  addEventListener('resize',align);addEventListener('load',align);
+  [500,1500,3000,6000].forEach(ms=>setTimeout(align,ms));
   return true;
 }
 if(!place()){
