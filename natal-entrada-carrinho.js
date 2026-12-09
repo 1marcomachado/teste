@@ -20,7 +20,7 @@
   // Ends with the NATAL_RODA window (25/12 00:00 UTC): after that the wheel is no longer loaded, even if bar 62 still points here.
   if(location.origin==='https://www.bzronline.com' && lang && Date.now()<Date.parse('2026-12-25T00:00:00Z')){load(lang==='pt'?'98fef0393c6ede0beeefc3647dcb35b37fb9e983/natal-roda-2026.js':i18n+'natal-roda-2026.'+lang+'.js');}
   // Rita, 09/12: faixa de Natal por baixo do cabeçalho em todas as páginas PT (o próprio script para depois de 24/12).
-  if(lang)load(lang==='pt'?'17b6a28d68f37cd057b9d9212705659ef183b2e7/natal-faixa-2026.js':i18n+'natal-faixa-2026.'+lang+'.js');
+  if(lang)load('3efd7e1077e12485a88bdcdb0560f0af06884f17/natal-faixa-2026'+(lang==='pt'?'':'.'+lang)+'.js');
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
   if (onGuide && !document.getElementById("nt-cartao-online")) {
     const style=document.createElement("style");
