@@ -83,6 +83,7 @@
       #natal-cart-extras [data-postal-block]{border:1px solid #ddd;border-radius:4px;padding:18px 20px;margin:16px 0 24px}
       #natal-cart-extras summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
       #natal-cart-extras summary::-webkit-details-marker{display:none}
+      #natal-cart-extras summary,#natal-cart-extras summary:focus,#natal-cart-extras summary:focus-visible{outline:none;-webkit-tap-highlight-color:transparent} /* Rita, 09/12: sem o contorno preto ao tocar */
       #natal-cart-extras summary strong,#natal-cart-extras summary small{display:block;color:#333}
       #natal-cart-extras summary strong{font-size:14px}
       #natal-cart-extras summary small{margin-top:3px;font-size:12px}
