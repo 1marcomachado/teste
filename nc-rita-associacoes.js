@@ -15,7 +15,7 @@
   if(ritaView && !document.querySelector('#natal-fase')){
     const forced=Number(url.searchParams.get('natal-fase')),now=new Date(),day=now.getMonth()===11?now.getDate():0;
     const phase=forced>=1 && forced<=3?forced:day>=1 && day<=10?1:day>=11 && day<=20?2:day>=21 && day<=24?3:0;
-    const giftCard={text:(phase===3?'Ou compra':'Compra')+' o Cartão Presente online: o presente certo quando não sabes o tamanho ou o gosto.',more:'Saber mais',href:'/pt/natal-2026/cartao-presente_3494.html'};
+    const giftCard={text:(phase===3?'Ou compra':'Compra')+' o Cartão Presente online: o presente certo quando não sabes o tamanho ou o gosto.',more:'Saber mais',href:'/pt/comprar/cartao-presente_1643.html'};
     const lines=[[],[{text:'Envios grátis a partir de 69,90 €.'}],[{text:'Encomenda até 20 de dezembro e recebe antes do Natal.'}],[{text:'Ainda vais a tempo: passa numa das nossas 9 lojas ou compra online e levanta na loja.',more:'Saber mais',href:'/pt/lojas_653.html'}]][phase];
     if(lines.length)lines.push(giftCard);
     const header=document.querySelector('#wp-header');
