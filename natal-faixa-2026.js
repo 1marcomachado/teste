@@ -12,14 +12,14 @@ const deadline=Date.parse('2026-12-20T23:59:00Z'); // 23:59 em Lisboa (UTC+0 em 
 const css=`
 #natal-faixa{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 40px;background:#EFEFEF;color:#0B0B0B;border-top:1px solid #E0E0E0;text-decoration:none;box-sizing:border-box}
 #natal-faixa:hover,#natal-faixa:focus{color:#0B0B0B;text-decoration:none}
-#natal-faixa .nf-txt{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:700;line-height:1.45;text-align:center}
+#natal-faixa .nf-txt{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:700;line-height:1.45;text-align:center}
 #natal-faixa .nf-link{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 #natal-faixa .nf-cd{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 4px}
 #natal-faixa .nf-cd span{display:inline-block;min-width:22px;padding:2px 4px;background:#FFFFFF;border:1px solid #CFCFCF;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 #natal-faixa svg{flex:none}
 @media(max-width:767px){
  #natal-faixa{padding:12px 16px}
- #natal-faixa .nf-txt{display:block;font-size:12.5px;text-align:left}
+ #natal-faixa .nf-txt{justify-content:space-between;font-size:12.5px;text-align:left}
  #natal-faixa .nf-cd span{min-width:20px;padding:1px 3px}
 }`;
 const arrow='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M22 12l-5-5M22 12l-5 5"></path></svg>';
@@ -40,7 +40,7 @@ function build(){
       ?'<span>Últimas horas para receber antes do Natal: <span class="nf-cd" role="timer" aria-label="Tempo que falta"><span></span>:<span></span>:<span></span></span> <span class="nf-link">Ver presentes</span></span>'
       :'<span>Encomenda até 20 de dezembro e recebe antes do Natal. <span class="nf-link">Ver presentes</span></span>';
   }
-  a.innerHTML='<span class="nf-txt">'+text+'</span>'+arrow;
+  a.innerHTML='<span class="nf-txt">'+text+arrow+'</span>';
   const cells=a.querySelectorAll('.nf-cd span');
   if(cells.length){
     const tick=()=>{countdown().forEach((v,i)=>{cells[i].textContent=v});if(Date.now()>=deadline)clearInterval(timer)};
