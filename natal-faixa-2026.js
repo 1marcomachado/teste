@@ -17,6 +17,8 @@ const css=`
 #natal-faixa .nf-cd{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 4px}
 #natal-faixa .nf-cd span{display:inline-block;min-width:22px;padding:2px 4px;background:#FFFFFF;border:1px solid #CFCFCF;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 #natal-faixa svg{flex:none}
+/* O site tem uma família por peso: o negrito é a Metrocity-Bold (font-weight 700 na Metrocity-Book não engrossa). */
+#natal-faixa,#natal-faixa .nf-txt,#natal-faixa .nf-link,#natal-faixa .nf-cd span{font-family:'Metrocity-Bold',Arial,Helvetica,sans-serif;font-weight:400}
 @media(max-width:767px){
  #natal-faixa{padding:12px 16px}
  #natal-faixa .nf-txt{justify-content:space-between;font-size:12.5px;text-align:left}
