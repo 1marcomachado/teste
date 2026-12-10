@@ -2,6 +2,6 @@
 // From 09/12 Rita's Natal cart runs for every visitor of the PT cart (it stops by itself on 25/12). It carries its own
 // check of wheel codes; natal-roda-carrinho.js makes the same check wherever the cart did not install it.
 const cdn = 'https://cdn.jsdelivr.net/gh/1marcomachado/teste@';
-import(cdn + '06941c1e154b1632cfb0f6c75b6b1813306176e1/nc-rita-associacoes.js')
+import(cdn + '2c06cb8a3c0321aaea50d1426eaa26aee32f505e/nc-rita-associacoes.js')
   .catch(() => {})
   .finally(() => import(cdn + 'a3e9ccc366f97412f3bab5a095fa9fdd1dab9716/natal-roda-carrinho.js'));
