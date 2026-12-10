@@ -417,16 +417,19 @@
   async function readTestLink(){
     const m=location.hash.match(/nc-teste=([^&]+)/);if(!m)return;
     history.replaceState(null,'',location.pathname+location.search);
-    if(m[1]==='fim'){for(const k of ['nc-teste','nc-premio','nc-premio-escolhido','nc-premio-auto','nc-vale-auto'])sessionStorage.removeItem(k);return}
+    if(m[1]==='fim'){for(const k of ['nc-teste','nc-teste-limpo','nc-oferta-auto','nc-premio','nc-premio-escolhido','nc-premio-auto','nc-vale-auto'])sessionStorage.removeItem(k);return}
     const [key,code]=decodeURIComponent(m[1]).split('.');
     const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key||'')))].map(b=>b.toString(16).padStart(2,'0')).join('');
     if(sha!==TEST_KEY_SHA || !prizeOf(code))return;
-    for(const k of ['nc-premio-escolhido','nc-premio-auto','nc-vale-auto'])sessionStorage.removeItem(k);
+    for(const k of ['nc-premio-escolhido','nc-premio-auto','nc-vale-auto','nc-teste-limpo','nc-oferta-auto'])sessionStorage.removeItem(k);
     sessionStorage.setItem('nc-teste',code.toUpperCase());sessionStorage.setItem('nc-premio',code.toUpperCase());
   }
   // Gifts with one option (Crep, Moleskine, postal) join the order straight away, without Redicom's «Ativar» drawer.
   const SINGLE_GIFT={553:'CP3274',556:'8058647629070',559:'POSTAL-N-VINHO'};
-  const giftInCart=campaign=>rows.some(r=>{const ref=(r.querySelector('.rdc-shop-prd-reference-value')?.textContent || '').trim().replace(/^#\s*/,'');return ref.startsWith(SINGLE_GIFT[campaign]+'|') && !cents(r.querySelector('.rdc-shop-prd-price-current'))});
+  // Once the gift is in the cart Redicom drops the campaign from the list; the gift row (no price, «Oferta») tells it apart.
+  const GIFT_REFS={553:['CP3274'],554:['PD2023-010'],555:['PXC100-003','PX2500-002'],556:['8058647629070'],557:['8FRVOT','VN000CS0M8I1','VN000CTNYA61','VN0A5JMPBM01','VN0A5KRD705','VN0A5KS9GWP1','WMAVNT'],558:['PX1000-046'],559:['POSTAL-N-VINHO']};
+  const giftInCart=campaign=>rows.some(r=>{const ref=(r.querySelector('.rdc-shop-prd-reference-value')?.textContent || '').trim().replace(/^#\s*/,'');return (GIFT_REFS[campaign]||[]).some(g=>ref.startsWith(g+'|')) && !r.querySelector('.rdc-shop-prd-price-current')});
+  const giftAdded=()=>PRIZES.find(p=>p.campaign && giftInCart(p.campaign)) || null;
   async function addSingleGift(campaign){
     try{
       const response=await fetch('/checkout/v1/ajax_prod_oferta.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest'},body:'id='+campaign});
@@ -436,7 +439,7 @@
       const form=document.createElement('form');form.method='POST';form.action='/checkout/v1/actions_ofertas.php';form.hidden=true;
       for(const [name,value] of [['produto',list[0].pid],['oferta_tamanho',String(list[0].tamanho || '')],['oferta_cor',String(list[0].cor || '')],['oferta_id',String(campaign)]]){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input)}
       document.body.append(form);form.submit();
-    }catch{document.querySelector('#wp-campaigns .rdc-campaign-'+campaign+' .btnAtvCampg')?.click()}
+    }catch{document.querySelector('#wp-campaigns .rdc-campaign-'+campaign+' .btn-activate')?.click()}
   }
   let lastEligible=0,autoApplied=false;
   // Set before the automatic removal; read once because render() runs several times.
@@ -682,7 +685,14 @@
     let voucherPrize=(appliedVoucher && prizeOf(appliedVoucher[0])) || null;
     if(!voucherPrize){const p=voucherByAmount();if(p && (wheelPrizes.some(w=>w.prize===p) || prizeOf(typed)===p))voucherPrize=p}
     if(voucherPrize && prizeOf(typed)===voucherPrize){sessionStorage.removeItem('nc-premio');typed=null}
-    const appliedPrize=voucherPrize || gift || null;
+    const added=gift?null:giftAdded();
+    if(added && prizeOf(typed)===added){sessionStorage.removeItem('nc-premio');typed=null}
+    // Test links: a prize already in the order (the member's own voucher) leaves first, as when changing tabs.
+    const testRemoval=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]'),test=testCode();
+    if(test && voucherPrize && voucherPrize!==prizeOf(test) && testRemoval && sessionStorage.getItem('nc-teste-limpo')!==test){
+      sessionStorage.setItem('nc-teste-limpo',test);sessionStorage.removeItem('nc-premio-auto');resume();location.href=testRemoval.href;return;
+    }
+    const appliedPrize=voucherPrize || gift || added || null;
     let pick=null;
     if(wheelPrizes.length){
       // The prize chosen in the tabs, else the one in use, else the first already reached, else the first.
@@ -690,7 +700,7 @@
       if(appliedPrize!==pick.prize && prizeOf(typed)!==pick.prize){sessionStorage.setItem('nc-premio',pick.code);typed=pick.code}
     }
     const prize=appliedPrize || (pick && pick.prize) || (voucher && prizeOf(voucher.dataset.code)) || prizeOf(typed);
-    const applied=!!(voucherPrize || gift);
+    const applied=!!(voucherPrize || gift || added);
     const min=prize?.min ?? 6000;
     const gap=Math.max(0,min-eligible);
     lastEligible=eligible;
@@ -720,7 +730,7 @@
         if(prize && prize.campaign!==557){
           // Rita, 09/12: «Prémio garantido» box.
           const name=prize.name.charAt(0).toUpperCase()+prize.name.slice(1);
-          const ok=!prize.campaign?'The '+prize.name.split(' for')[0]+' discount is applied to your order total.':prize.campaign===558?'You choose your size before checkout.':(prize.choose||'');
+          const ok=added===prize?'The free gift is already in your order.':!prize.campaign?'The '+prize.name.split(' for')[0]+' discount is applied to your order total.':prize.campaign===558?'You choose your size before checkout.':(prize.choose||'');
           description.className='premio-ok';
           description.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9E4F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span><strong></strong> <span></span></span>';
           description.querySelector('strong').textContent='Prize secured: '+name+'.';
@@ -756,13 +766,17 @@
       // Gift active: Redicom's own «Ativar» drawer lists the models and sizes.
       if(!ritaView){const p=document.createElement('p');p.textContent='Prémio da roda · '+gift.won+'. '+(gift.choose||'');panel.append(p)}
       const b=document.createElement('button');b.type='button';b.textContent='Choose your free gift';
-      b.onclick=()=>document.querySelector('#wp-campaigns .rdc-campaign-'+gift.campaign+' .btnAtvCampg')?.click();
+      b.onclick=()=>document.querySelector('#wp-campaigns .rdc-campaign-'+gift.campaign+' .btn-activate')?.click();
       if(SINGLE_GIFT[gift.campaign]){
         if(giftInCart(gift.campaign)){const p=document.createElement('p');p.className='premio-junto';p.textContent='The free gift is already in your order.';b.hidden=true;panel.append(p)}
         else{
         b.textContent='Add the free gift to your order';b.onclick=()=>{b.disabled=true;b.textContent='Adding to your order…';addSingleGift(gift.campaign)}}
       }
       panel.append(b);
+      // Fewer steps (user, 10/12): the first time the gift is active, join it (one option) or open its size list.
+      if(!b.hidden && sessionStorage.getItem('nc-oferta-auto')!==String(gift.campaign)){sessionStorage.setItem('nc-oferta-auto',String(gift.campaign));setTimeout(()=>b.click(),SINGLE_GIFT[gift.campaign]?0:600)}
+    }else if(added){
+      if(!ritaView){const p=document.createElement('p');p.textContent='Prémio da roda · '+added.won+'. A oferta já está na tua encomenda.';panel.append(p)}
     }else if(!ritaView && voucherPrize){panel.textContent='Vale da roda de '+(prize?.name.split(' for')[0] || '5 €')+' aplicado.'} else if(!applied && typed && !gap){
       // Gift code kept from an earlier attempt: apply it now that the minimum is met.
       const b=document.createElement('button');b.type='button';b.textContent='Activate my free gift';b.hidden=ritaView;b.onclick=()=>submitCode(typed);panel.append(b);
@@ -777,7 +791,7 @@
         let pending;try{pending=JSON.parse(sessionStorage.getItem('nc-revalidate'))}catch{}
         if(pending){sessionStorage.removeItem('nc-revalidate');if(pending.until>Date.now()&&pending.code.toUpperCase()===voucher.dataset.code.toUpperCase())queueMicrotask(()=>b.click())}
         // Rita's view has no button: apply the voucher once by itself; show the button if Redicom did not keep it.
-        else if(ritaView){const tried=sessionStorage.getItem('nc-vale-auto');if(tried!==voucher.dataset.code){sessionStorage.setItem('nc-vale-auto',voucher.dataset.code);autoApplied=true;queueMicrotask(()=>b.click())}else if(!autoApplied)b.hidden=false}
+        else if(ritaView && (!pick || pick.prize===prizeOf(voucher.dataset.code))){const tried=sessionStorage.getItem('nc-vale-auto');if(tried!==voucher.dataset.code){sessionStorage.setItem('nc-vale-auto',voucher.dataset.code);autoApplied=true;queueMicrotask(()=>b.click())}else if(!autoApplied)b.hidden=false}
       }
     }
     const suggestions=section.querySelector('[data-suggest]');suggestions.replaceChildren();
