@@ -313,7 +313,7 @@ const nativeProfiles={
  desporto:{categories:[29,25,11,30,26,292,16,23,7,49,2,48,310,8,35,41,367,62,28,32,64,17,51],sports:[8,7,52,10,50,48,46,2,4,3,1,5,26,14,24,47,53,20,31,9]},
  correr:{categories:[29,30,26,292,16,23,7,49,48,8,62,28,32,182],sports:[10]},
  futebol:{categories:[25,29,249,245,247,248,307,309,350,35,41,367,310,48,16,7,23,2,30,26,28,32],sports:[2,4]},
- casa:{categories:[258,366,2,48],sports:[]}
+ casa:{categories:[258,366,2,48,292,26,23],sports:[]}
 };
 const nativeNoSize=[38,42,48,310,8,19,52,45,34,319,320,325,32,37,35,41,62,28,64,17,51,20,36,244,322,321,324];
 function guideSizeKey(v){return String(v??'').trim().replace(/^(?:Adulto |\d+ \()([SMLX]+)\)?$/i,'$1').normalize('NFC').replace(/\s+/g,' ').replace(/,/g,'.').toUpperCase().replace(/^(\d+)[ .]1\/2$/,'$1.5').replace(/^(\d+)\.([12]\/3)$/,'$1 $2').replace(/^XL#$/,'XL').replace(/^(\d+)[-\/](\d+)$/,'$1–$2');}
@@ -321,7 +321,7 @@ function nativeFilterValues(A,facets){
  if(A.tam==='nao') A={...A,tam:undefined};
  const groups={},profiles=[].concat(A.perfil||[]),uniq=v=>[...new Set(v)].map(String);
  if(!profiles.length||profiles.some(p=>p!=='tudo'&&!nativeProfiles[p]))throw Error('Volta ao guia e confirma os interesses.');
- const categories=profiles.includes('tudo')?null:uniq(profiles.flatMap(p=>nativeProfiles[p].categories));
+ const categories=profiles.includes('tudo')?uniq(['283','259','348','357','297','277','63','275','274','244','29','33','39','258','366','30','26','292','249','245','34','319','320','325','32','37','8','19','52','45','48','35','36','20']):uniq(profiles.flatMap(p=>nativeProfiles[p].categories));
  const sports=profiles.includes('tudo')||profiles.includes('casa')?[]:uniq(profiles.flatMap(p=>nativeProfiles[p].sports));
  if(categories)groups.categoria=categories;
  if(profiles.every(p=>p==='moda'||p==='sneaker') && A.tam!=='nao')groups.generico16=['1'];else if(sports.length)groups.subfamilia=sports;
@@ -368,6 +368,8 @@ function guideProductIndex(){
  return cachedGuideIndex={groupData,byId};
 }
 function guideSelection(grid,ft,probe,onlyPools=false){
+ // 10/12: a pedido do utilizador, todas as escolhas (incluindo as mistas) usam a listagem nativa da Redicom, com paginação e filtros.
+ return;
  if(!ft||(!probe&&location.hash==='#lista'))return;
  let A;
  if(probe) A=probe;else try{A=location.hash.startsWith('#guia=')?JSON.parse(decodeURIComponent(location.hash.slice(6))):JSON.parse(sessionStorage.getItem('bzr-guide-main-v1')).gqA;const norm=f=>atob(f).split('|||').sort().join('|||');if(norm(new URL(nativeResultHref(A),location.origin).searchParams.get('ft'))!==norm(ft))return;}catch{return;}
@@ -490,10 +492,6 @@ async function hasGuideProducts(answers) {
   if (cached && Date.now() - cached.time < 90000) return cached.result;
   const result = (async () => {
     const url = new URL(href, location.origin);
-    if (answers.perfil?.length>1 || (answers.perfil?.includes('tudo')||answers.perfil?.includes('casa')||answers.perfil?.includes('sneaker')) || answers.tipo==='surpresa') {
-      const probeGrid=document.createElement('div');
-      return (await guideSelection(probeGrid,url.searchParams.get('ft'),answers))>0;
-    }
     const response = await fetch(url.pathname + url.search, {credentials:'omit',signal:AbortSignal.timeout(15000)});
     if (!response.ok) throw Error('Listagem indisponível');
     const doc = await listingDocument(response);
