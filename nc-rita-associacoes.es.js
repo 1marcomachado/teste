@@ -425,7 +425,7 @@
     sessionStorage.setItem('nc-teste',code.toUpperCase());sessionStorage.setItem('nc-premio',code.toUpperCase());
   }
   // Gifts with one option (Crep, Moleskine, postal) join the order straight away, without Redicom's «Ativar» drawer.
-  const SINGLE_GIFT={553:'CP3274',556:'8058647629070',559:'POSTAL-N-VINHO'};
+  const SINGLE_GIFT={553:'CP3274',555:'PXC100-003',556:'8058647629070',559:'POSTAL-N-VINHO'};
   // Once the gift is in the cart Redicom drops the campaign from the list; the gift row (no price, «Oferta») tells it apart.
   const GIFT_REFS={553:['CP3274'],554:['PD2023-010'],555:['PXC100-003','PX2500-002'],556:['8058647629070'],557:['8FRVOT','VN000CS0M8I1','VN000CTNYA61','VN0A5JMPBM01','VN0A5KRD705','VN0A5KS9GWP1','WMAVNT'],558:['PX1000-046'],559:['POSTAL-N-VINHO']};
   const giftInCart=campaign=>rows.some(r=>{const ref=(r.querySelector('.rdc-shop-prd-reference-value')?.textContent || '').trim().replace(/^#\s*/,'');return (GIFT_REFS[campaign]||[]).some(g=>ref.startsWith(g+'|')) && !r.querySelector('.rdc-shop-prd-price-current')});
@@ -434,9 +434,12 @@
     try{
       const response=await fetch('/checkout/v1/ajax_prod_oferta.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest'},body:'id='+campaign});
       const data=await response.json(),list=(Array.isArray(data)?data:data.products||[]).filter(v=>v.pid && Number(v.stock)>0);
-      if(list.length!==1)throw new Error('options');
+      // A kit (555: laces and shoe trees) comes as {products,quantity}: every item joins at once, as Redicom's «Confirmar» does.
+      const kit=!Array.isArray(data) && Number(data.quantity)>1 && list.length===Number(data.quantity);
+      if(!kit && list.length!==1)throw new Error('options');
       resume();
       const form=document.createElement('form');form.method='POST';form.action='/checkout/v1/actions_ofertas.php';form.hidden=true;
+      if(kit){for(const [name,value] of [...list.map(v=>['products[]',v.pid]),['oferta_id',String(campaign)]]){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input)}document.body.append(form);form.submit();return}
       for(const [name,value] of [['produto',list[0].pid],['oferta_tamanho',String(list[0].tamanho || '')],['oferta_cor',String(list[0].cor || '')],['oferta_id',String(campaign)]]){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input)}
       document.body.append(form);form.submit();
     }catch{document.querySelector('#wp-campaigns .rdc-campaign-'+campaign+' .btn-activate')?.click()}
@@ -604,6 +607,8 @@
         // Not cumulative: take the prize in use out of the order first; the chosen one enters after the reload.
         const removal=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]');
         if(appliedPrize&&appliedPrize!==w.prize&&removal){resume();location.href=removal.href;return}
+        // An active gift campaign has no removal link: the chosen code takes its place.
+        if(appliedPrize?.campaign&&appliedPrize!==w.prize&&campaignPrize()===appliedPrize){sessionStorage.removeItem('nc-oferta-auto');submitCode(w.code);return}
         render();
       };
       tabs.append(b);
@@ -691,6 +696,9 @@
     const testRemoval=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]'),test=testCode();
     if(test && voucherPrize && voucherPrize!==prizeOf(test) && testRemoval && sessionStorage.getItem('nc-teste-limpo')!==test){
       sessionStorage.setItem('nc-teste-limpo',test);sessionStorage.removeItem('nc-premio-auto');resume();location.href=testRemoval.href;return;
+    }
+    if(test && gift && gift!==prizeOf(test) && sessionStorage.getItem('nc-teste-limpo')!==test){
+      sessionStorage.setItem('nc-teste-limpo',test);sessionStorage.removeItem('nc-oferta-auto');submitCode(test);return;
     }
     const appliedPrize=voucherPrize || gift || added || null;
     let pick=null;
