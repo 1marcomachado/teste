@@ -321,7 +321,7 @@ function nativeFilterValues(A,facets){
  if(A.tam==='nao') A={...A,tam:undefined};
  const groups={},profiles=[].concat(A.perfil||[]),uniq=v=>[...new Set(v)].map(String);
  if(!profiles.length||profiles.some(p=>p!=='tudo'&&!nativeProfiles[p]))throw Error('Volta ao guia e confirma os interesses.');
- const categories=profiles.includes('tudo')?uniq(['283','259','348','357','297','277','63','275','274','244','29','33','39','258','366','30','26','292','249','245','34','319','320','325','32','37','8','19','52','45','48','35','36','20']):uniq(profiles.flatMap(p=>nativeProfiles[p].categories));
+ const categories=profiles.includes('tudo')?uniq(['283','348','357','297','277','63','275','274','244','29','33','39','258','366','30','26','292','249','245','34','319','320','325','32','37','8','19','52','45','48','35','36','20']):uniq(profiles.flatMap(p=>nativeProfiles[p].categories));
  const sports=profiles.includes('tudo')||profiles.includes('casa')?[]:uniq(profiles.flatMap(p=>nativeProfiles[p].sports));
  if(categories)groups.categoria=categories;
  if(profiles.every(p=>p==='moda'||p==='sneaker') && A.tam!=='nao')groups.generico16=['1'];else if(sports.length)groups.subfamilia=sports;
