@@ -453,7 +453,7 @@
   const typedCode=()=>{const code=sessionStorage.getItem('nc-premio');return prizeOf(code)?code:null};
   const submitCode=code=>{
     resume();
-    const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth),input=form?.querySelector('[name=gid]');
+    const forms=[...document.querySelectorAll('.frmVouchers')],form=forms.find(f=>f.offsetWidth)||forms[0],input=form?.querySelector('[name=gid]');
     if(!input)return;
     input.value=code;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
     form.querySelector('button[type=submit],input[type=submit]')?.click();
@@ -797,7 +797,7 @@
       const p=document.createElement('p');p.textContent=(removed?'Retirámos o vale: os postais e cartões presente não contam para os '+euros(min)+'. ':'')+(gap?(voucher?'Estás quase! ':'Se ganhaste o vale de 5 € na roda, este é o mínimo da campanha. ')+'Faltam '+money(gap)+' em artigos elegíveis para chegares aos '+euros(min)+'.':'Prémio da roda · '+(prize?.name || '5 € for your gifts')+' em compras a partir de '+euros(min)+' em artigos sem desconto.');
       panel.append(p);
       }
-      if(!gap && voucher){const b=document.createElement('button');b.type='button';b.textContent='Apply my wheel prize';b.hidden=ritaView;b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>f.offsetWidth&&[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
+      if(!gap && voucher){const b=document.createElement('button');b.type='button';b.textContent='Apply my wheel prize';b.hidden=ritaView;b.onclick=()=>{resume();voucher.click();const form=[...document.querySelectorAll('.frmVouchers')].find(f=>[...f.querySelectorAll('input')].some(i=>i.value===voucher.dataset.code));form?.querySelector('button[type=submit],input[type=submit]')?.click()};panel.append(b);
         let pending;try{pending=JSON.parse(sessionStorage.getItem('nc-revalidate'))}catch{}
         if(pending){sessionStorage.removeItem('nc-revalidate');if(pending.until>Date.now()&&pending.code.toUpperCase()===voucher.dataset.code.toUpperCase())queueMicrotask(()=>b.click())}
         // Rita's view has no button: apply the voucher once by itself; show the button if Redicom did not keep it.
