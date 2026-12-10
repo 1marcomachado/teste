@@ -744,8 +744,9 @@
           description.querySelector('strong').textContent='Prémio garantido: '+name+'.';
           description.querySelector('span span').textContent=ok;
         } else description.innerHTML='<strong>Boa! Já chegaste lá.</strong> O teu prémio da roda da sorte já fica nesta compra.';
-        if(prize?.choose && prize.campaign===557){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
-        if(prize?.campaign===557){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' Limitado ao stock existente.';description.append(note)}
+        if(added===prize){const done=document.createElement('span');done.textContent=' A oferta já está na tua encomenda.';description.append(done)}
+        else if(prize?.choose && prize.campaign===557){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
+        if(prize?.campaign===557 && added!==prize){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' Limitado ao stock existente.';description.append(note)}
       }
       const progress=document.createElement('progress');
       progress.max=min;progress.value=applied?min:Math.min(eligible,min);

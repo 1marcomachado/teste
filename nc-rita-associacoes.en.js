@@ -744,8 +744,9 @@
           description.querySelector('strong').textContent='Prize secured: '+name+'.';
           description.querySelector('span span').textContent=ok;
         } else description.innerHTML='<strong>Great, you made it!</strong> Your lucky wheel prize is now part of this order.';
-        if(prize?.choose && prize.campaign===557){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
-        if(prize?.campaign===557){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' While stocks last.';description.append(note)}
+        if(added===prize){const done=document.createElement('span');done.textContent=' The free gift is already in your order.';description.append(done)}
+        else if(prize?.choose && prize.campaign===557){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
+        if(prize?.campaign===557 && added!==prize){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' While stocks last.';description.append(note)}
       }
       const progress=document.createElement('progress');
       progress.max=min;progress.value=applied?min:Math.min(eligible,min);
