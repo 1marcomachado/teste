@@ -684,7 +684,8 @@
     const eligible=Math.min(subtotal,eligibleRows.reduce((v,r)=>v+cents(r.querySelector('.rdc-shop-prd-price-current')),0));
     const panel=section.querySelector('[data-vale]');panel.replaceChildren();
     const appliedVoucher=document.querySelector('#rdc-shop-order-resume-desktop')?.textContent.match(VOUCHER_APPLIED);
-    const gift=campaignPrize();
+    // A gift campaign the member did not win (e.g. left by a test link) gives way to the member's own prize.
+    let gift=campaignPrize();if(gift && !testCode() && wheelPrizes.length && !wheelPrizes.some(w=>w.prize===gift))gift=null;
     let typed=typedCode();
     if(typed && gift && prizeOf(typed)===gift){sessionStorage.removeItem('nc-premio');typed=null}
     let voucherPrize=(appliedVoucher && prizeOf(appliedVoucher[0])) || null;
