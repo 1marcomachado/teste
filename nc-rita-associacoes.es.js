@@ -744,7 +744,7 @@
           description.querySelector('strong').textContent='Premio garantizado: '+name+'.';
           description.querySelector('span span').textContent=ok;
         } else description.innerHTML='<strong>¡Bien! Ya lo has conseguido.</strong> Tu premio de la ruleta de la suerte ya va en esta compra.';
-        if(added===prize){const done=document.createElement('span');done.textContent=' El regalo ya está en tu pedido.';description.append(done)}
+        if(added===prize && prize.campaign===557){const done=document.createElement('span');done.textContent=' El regalo ya está en tu pedido.';description.append(done)}
         else if(prize?.choose && prize.campaign===557){const choose=document.createElement('span');choose.textContent=' '+prize.choose;description.append(choose)}
         if(prize?.campaign===557 && added!==prize){const note=document.createElement('strong');note.className='vans-stock-note';note.textContent=' Hasta agotar existencias.';description.append(note)}
       }
