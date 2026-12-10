@@ -66,4 +66,11 @@ if(location.origin==='https://www.bzronline.com'&&/^\/(pt|es|en)\//.test(locatio
   document.body.appendChild(frame);
   frame.focus();
 })();
-;if(location.pathname==='/pt/'&&new URLSearchParams(location.search).get('natal-demo')==='1'&&new URLSearchParams(location.search).get('natal')==='carrinho')location.replace('/checkout/v1/?id=1&natal-demo=1');
+;if(location.pathname==='/pt/'&&new URLSearchParams(location.search).get('natal-demo')==='1'&&new URLSearchParams(location.search).get('natal')==='carrinho')location.replace('/checkout/v1/?id=1&natal-demo=1');;(()=>{
+  // 10/12: no telemóvel o botão da roda não tapa o aviso de cookies (#concentBanner/#concentPopup) nem a barra de compra do produto.
+  const css=document.createElement('style');
+  css.textContent='html.nc-consent .nw-launch{visibility:hidden!important}@media(max-width:767px){body:has(.wrapper-footer-product.visible) .nw-launch{bottom:61px!important}body:has(.wrapper-footer-product.visible):has(.nw-launch) a.scrollButton{bottom:120px!important}}';
+  document.head.append(css);
+  const check=()=>{const on=[...document.querySelectorAll('#concentBanner,#concentPopup')].some(e=>e.offsetHeight>0);document.documentElement.classList.toggle('nc-consent',on);return on};
+  let quiet=0;const timer=setInterval(()=>{if(!check()&&++quiet>20)clearInterval(timer)},500);check();
+})();
