@@ -694,7 +694,7 @@
     if(added && prizeOf(typed)===added){sessionStorage.removeItem('nc-premio');typed=null}
     // Test links: a prize already in the order (the member's own voucher) leaves first, as when changing tabs.
     const testRemoval=document.querySelector('#rdc-shop-order-resume-desktop a[href*="delVoucher"]'),test=testCode();
-    if(test && voucherPrize && voucherPrize!==prizeOf(test) && testRemoval && sessionStorage.getItem('nc-teste-limpo')!==test){
+    if(test && testRemoval && (voucherPrize||voucherByAmount())!==prizeOf(test) && sessionStorage.getItem('nc-teste-limpo')!==test){
       sessionStorage.setItem('nc-teste-limpo',test);sessionStorage.removeItem('nc-premio-auto');resume();location.href=testRemoval.href;return;
     }
     if(test && gift && gift!==prizeOf(test) && sessionStorage.getItem('nc-teste-limpo')!==test){
