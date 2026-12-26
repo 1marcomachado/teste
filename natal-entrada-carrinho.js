@@ -16,9 +16,6 @@
   const i18n='0c637793b5670b615d049ee1a4846d9e9fb24201/';
   load(htmlLang==='pt'?'7e6c2b3/natal-topbar-2026.js':i18n+'natal-topbar-2026.'+htmlLang+'.js');
   if(location.origin==='https://www.bzronline.com' && location.pathname==='/pt/' && new URLSearchParams(location.search).get('natal-piloto')==='vale5'){load('d0225667dbca6e49449bd88d05ed568e261a00b1/natal-piloto-vale5.js');}
-  // Natal wheel, public from 08/12: floating button on every PT page, opened by itself once per visitor.
-  // Ends with the NATAL_RODA window (25/12 00:00 UTC): after that the wheel is no longer loaded, even if bar 62 still points here.
-  if(location.origin==='https://www.bzronline.com' && lang && Date.now()<Date.parse('2026-12-25T00:00:00Z')){load(lang==='pt'?'98fef0393c6ede0beeefc3647dcb35b37fb9e983/natal-roda-2026.js':i18n+'natal-roda-2026.'+lang+'.js');}
   // Rita, 09/12: faixa de Natal por baixo do cabeçalho em todas as páginas PT (o próprio script para depois de 24/12).
   if(lang)load('3efd7e1077e12485a88bdcdb0560f0af06884f17/natal-faixa-2026'+(lang==='pt'?'':'.'+lang)+'.js');
   const onGuide=/_(3546|3547)\.html$/.test(location.pathname);
